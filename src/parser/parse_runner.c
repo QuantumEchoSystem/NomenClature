@@ -6,11 +6,18 @@
 #include <stdlib.h>
 #include <stdio.h>
 
+typedef struct
+{
+  const char *path;
+} CbData;
+
 static void
-cb (const char *n, enum IdentifierType t, uint32_t s, uint32_t e, uint32_t ln, void *d)
+cb (const char *n, enum IdentifierType t, uint32_t s, uint32_t e, uint32_t ln,
+    const char *ctx, void *d)
 {
   (void)s; (void)e;
-  nomen_analyze_identifier (n, t, ln, (const char *)d);
+  const CbData *cbd = (const CbData *)d;
+  nomen_analyze_identifier (n, t, ln, cbd->path, ctx);
 }
 
 int
@@ -32,7 +39,8 @@ run_nomen_parser (struct NomenConfig *cfg, const char *path)
   TSNode root = ts_tree_root_node (tree);
   if (cfg->verbose)
     printf ("Parsing AST for: %s\n", path);
-  walk_ast (root, src, cb, (void *)path);
+  CbData cbd = { .path = path };
+  walk_ast (root, src, NULL, cb, (void *)&cbd);
   ts_tree_delete (tree);
   ts_parser_delete (p);
   free (src);

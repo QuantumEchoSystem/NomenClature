@@ -9,7 +9,9 @@ SRCS = src/main.c src/utils/safe_string.c src/utils/cli.c \
        src/utils/reporter.c src/dictionary/dict_anti.c \
        src/dictionary/dict_tech.c src/dictionary/dict_core.c \
        src/analyzer/semantic_check.c src/analyzer/analyzer.c \
-       lib/tree-sitter/lib/src/lib.c
+       src/analyzer/context_check.c src/analyzer/soundex.c \
+       src/analyzer/phonetic_check.c \
+       src/suggester/name_generator.c lib/tree-sitter/lib/src/lib.c
 OBJS = $(SRCS:.c=.o)
 TARGET = nomenclature
 
