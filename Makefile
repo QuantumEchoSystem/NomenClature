@@ -1,8 +1,12 @@
 CC = gcc
-CFLAGS = -Wall -Wextra -O2 -fstack-protector-strong -D_FORTIFY_SOURCE=2 -fPIE -Isrc
+CFLAGS = -Wall -Wextra -O2 -fstack-protector-strong -D_FORTIFY_SOURCE=2 -fPIE -Isrc -Ilib/tree-sitter/lib/include
 LDFLAGS = -pie -ldl
 
-SRCS = src/main.c src/utils/safe_string.c src/utils/cli.c
+SRCS = src/main.c src/utils/safe_string.c src/utils/cli.c \
+       src/utils/file_reader.c src/parser/parser_dispatcher.c \
+       src/parser/parser_python.c src/parser/ast_walker.c \
+       src/parser/parse_runner.c src/analyzer/style_check.c \
+       src/utils/reporter.c lib/tree-sitter/lib/src/lib.c
 OBJS = $(SRCS:.c=.o)
 TARGET = nomenclature
 

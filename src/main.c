@@ -1,5 +1,6 @@
 #include "nomen_core.h"
 #include "utils/cli.h"
+#include "parser/parse_runner.h"
 #include <stdio.h>
 
 int
@@ -20,8 +21,9 @@ main (int argc, char **argv)
     }
   for (int i = arg_idx; i < argc; i++)
     {
-      if (cfg.verbose)
-        printf ("Processing file: %s\n", argv[i]);
+      if (run_nomen_parser (&cfg, argv[i]) != 0)
+        fprintf (stderr, "Error: Failed to parse %s\n", argv[i]);
     }
   return 0;
 }
+

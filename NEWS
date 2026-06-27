@@ -1,5 +1,15 @@
 NomenClature NEWS -- history of user-visible changes.
 
+* Version 0.1.0 (2026-06-27)
+  FIRST MILESTONE: Python files get style warnings. Integrates dynamic
+  loading of Python parser and AST-based naming style checks.
+
+* Version 0.0.3 (2026-06-27)
+  Style checker functional (camelCase/snake_case/PascalCase/UPPER_SNAKE).
+
+* Version 0.0.2 (2026-06-27)
+  Python parser integrated via dlopen using Tree-sitter.
+
 * Version 0.0.1 (2026-06-27)
   Initial release with project skeleton, build system, and
   safe_string utilities.

@@ -1,5 +1,23 @@
 2026-06-27  AI Coding Assistant  <agent@nomenclature.org>
 
+	* src/parser/parser.h: Declared IdentifierType and python id type resolver.
+	* src/parser/parser_dispatcher.c: Implemented dynamic loader.
+	* src/parser/parser_python.c: Implemented python node classification.
+	* src/parser/ast_walker.h: Declared walk_ast and callback.
+	* src/parser/ast_walker.c: Implemented AST walk recursion with line numbers.
+	* src/parser/parse_runner.h: Declared parse runner.
+	* src/parser/parse_runner.c: Integrated style check and warning reporter.
+	* src/analyzer/style_check.h: Declared check_identifier_style.
+	* src/analyzer/style_check.c: Implemented naming style validators.
+	* src/utils/file_reader.h: Declared file reader.
+	* src/utils/file_reader.c: Implemented safe file reader.
+	* src/utils/reporter.h: Declared report_warning.
+	* src/utils/reporter.c: Implemented warning printer.
+	* Makefile: Updated compiler files and include paths.
+	* src/main.c: Updated entry point to call parse runner.
+
+2026-06-27  AI Coding Assistant  <agent@nomenclature.org>
+
 	* configure.ac: New file.
 	* Makefile.am: New file.
 	* Makefile: New file.
