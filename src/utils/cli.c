@@ -28,7 +28,7 @@ parse_arguments (struct NomenConfig *cfg, int argc, char **argv)
         case 's': cfg->strict = true; break;
         case 'n': cfg->no_context = true; break;
         case 'v': cfg->verbose = true; break;
-        case 'V': printf ("nomenclature 0.0.1\n"); exit (0);
+        case 'V': printf ("nomenclature 0.3.0\n"); exit (0);
         case 'h': printf ("Usage: nomenclature [OPTIONS] FILE...\n"); exit (0);
         default: return -1;
         }

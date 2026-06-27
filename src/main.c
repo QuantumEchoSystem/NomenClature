@@ -1,5 +1,8 @@
 #include "nomen_core.h"
 #include "utils/cli.h"
+#include "utils/reporter.h"
+#include "utils/dir_scanner.h"
+#include "utils/config_file.h"
 #include "parser/parse_runner.h"
 #include <stdio.h>
 
@@ -7,23 +10,63 @@ int
 main (int argc, char **argv)
 {
   struct NomenConfig cfg = {NULL, false, false, false, false, false};
+
+  /* Load config file first so CLI flags can override it */
+  load_config_file (&cfg, ".");
+
   int arg_idx = parse_arguments (&cfg, argc, argv);
   if (arg_idx < 0 || arg_idx >= argc)
     {
-      fprintf (stderr, "Error: No input files specified.\n");
-      fprintf (stderr, "Usage: nomenclature [OPTIONS] FILE...\n");
+      fprintf (stderr, "Error: No input files or directories specified.\n");
+      fprintf (stderr, "Usage: nomenclature [OPTIONS] FILE|DIR...\n");
       return 1;
     }
+
+  /* false = don't force color (auto-detects tty) */
+  reporter_init (cfg.json, false);
+
   if (cfg.verbose)
     {
-      printf ("NomenClature Semantic Linter Started\n");
+      printf ("NomenClature Semantic Linter v0.3.0\n");
       printf ("Language: %s\n", cfg.language ? cfg.language : "auto");
     }
+
+  int exit_code = 0;
   for (int i = arg_idx; i < argc; i++)
     {
-      if (run_nomen_parser (&cfg, argv[i]) != 0)
-        fprintf (stderr, "Error: Failed to parse %s\n", argv[i]);
+      int pt = path_type (argv[i]);
+      if (pt == 1)
+        {
+          /* Regular file */
+          if (run_nomen_parser (&cfg, argv[i]) != 0)
+            {
+              fprintf (stderr, "Error: Failed to parse %s\n", argv[i]);
+              exit_code = 1;
+            }
+        }
+      else if (pt == 0)
+        {
+          /* Directory — recurse */
+          int n = scan_directory (&cfg, argv[i]);
+          if (n < 0)
+            {
+              fprintf (stderr, "Error: Failed to scan directory %s\n", argv[i]);
+              exit_code = 1;
+            }
+          else if (cfg.verbose)
+            printf ("Scanned %d file(s) in %s\n", n, argv[i]);
+        }
+      else
+        {
+          fprintf (stderr, "Error: %s is not a file or directory\n", argv[i]);
+          exit_code = 1;
+        }
     }
-  return 0;
-}
 
+  reporter_finish ();
+
+  if (reporter_warning_count () > 0)
+    exit_code = 1;
+
+  return exit_code;
+}

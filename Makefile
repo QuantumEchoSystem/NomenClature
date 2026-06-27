@@ -3,7 +3,8 @@ CFLAGS = -Wall -Wextra -O2 -fstack-protector-strong -D_FORTIFY_SOURCE=2 -fPIE -I
 LDFLAGS = -pie -ldl
 
 SRCS = src/main.c src/utils/safe_string.c src/utils/cli.c \
-       src/utils/file_reader.c src/parser/parser_dispatcher.c \
+       src/utils/file_reader.c src/utils/dir_scanner.c \
+       src/utils/config_file.c src/parser/parser_dispatcher.c \
        src/parser/parser_python.c src/parser/ast_walker.c \
        src/parser/parse_runner.c src/analyzer/style_check.c \
        src/utils/reporter.c src/dictionary/dict_anti.c \
