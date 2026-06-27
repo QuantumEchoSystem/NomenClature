@@ -1,0 +1,12 @@
+2026-06-27  AI Coding Assistant  <agent@nomenclature.org>
+
+	* configure.ac: New file.
+	* Makefile.am: New file.
+	* Makefile: New file.
+	* src/Makefile.am: New file.
+	* src/main.c: New file.
+	* src/nomen_core.h: New file.
+	* src/utils/safe_string.h: New file.
+	* src/utils/safe_string.c: New file.
+	* src/utils/cli.h: New file.
+	* src/utils/cli.c: New file.
