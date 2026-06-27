@@ -130,6 +130,34 @@ js_style (const char *name, enum IdentifierType type)
     }
 }
 
+/* ── PHP ─────────────────────────────────────────────────────────────── */
+
+static enum IdentifierType
+php_classify (TSNode node, const char *src, const LangProfile *lp)
+{
+  (void)lp; (void)src;
+  TSNode parent = ts_node_parent (node);
+  if (ts_node_is_null (parent)) return ID_VARIABLE;
+  const char *pt = ts_node_type (parent);
+  if (strcmp (pt, "function_definition") == 0 ||
+      strcmp (pt, "function_declaration") == 0) return ID_FUNCTION;
+  if (strcmp (pt, "class_declaration") == 0 ||
+      strcmp (pt, "class_definition") == 0) return ID_CLASS;
+  if (strcmp (pt, "const_declaration") == 0) return ID_CONSTANT;
+  return ID_VARIABLE;
+}
+
+static bool
+php_style (const char *name, enum IdentifierType type)
+{
+  switch (type)
+    {
+    case ID_CLASS:    return is_pascal_case (name);
+    case ID_CONSTANT: return is_upper_snake (name);
+    default:          return is_snake_case (name) || is_camel_case (name);
+    }
+}
+
 /* ── Go ─────────────────────────────────────────────────────────────────── */
 
 static enum IdentifierType
@@ -174,6 +202,11 @@ static const LangProfile profiles[] = {
     js_classify, js_style
   },
   {
+    "php", "php",
+    "identifier", "function_definition", "class_declaration", "const_declaration",
+    php_classify, php_style
+  },
+  {
     "go", "go",
     "identifier", "function_declaration", "type_declaration", NULL,
     go_classify, go_style
@@ -198,6 +231,7 @@ static const struct { const char *ext; const char *lang; } ext_map[] = {
   { ".h",   "c"          },
   { ".js",  "javascript" },
   { ".ts",  "javascript" },  /* TS grammar is a superset of JS */
+  { ".php", "php"        },
   { ".go",  "go"         },
 };
 

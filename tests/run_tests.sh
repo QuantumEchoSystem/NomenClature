@@ -96,6 +96,28 @@ else
 fi
 rm -rf "$CFG_TMP"
 
+# -- Test 7: JavaScript fallback analysis ---------------------------------
+section "Test 7: JavaScript fallback analysis"
+JS_OUT=$("$BIN" "$FIX/bad_js.js" 2>&1 || true)
+if echo "$JS_OUT" | grep -qi 'Parser library\|Failed to parse'; then
+  fail "bad_js.js: parser fallback failed"
+elif echo "$JS_OUT" | grep -qi '\[style\]\|\[semantic\]'; then
+  pass "bad_js.js: analyzed with warnings"
+else
+  fail "bad_js.js: no warnings produced"
+fi
+
+# -- Test 8: PHP fallback analysis ----------------------------------------
+section "Test 8: PHP fallback analysis"
+PHP_OUT=$("$BIN" "$FIX/bad_php.php" 2>&1 || true)
+if echo "$PHP_OUT" | grep -qi 'Parser library\|Failed to parse'; then
+  fail "bad_php.php: parser fallback failed"
+elif echo "$PHP_OUT" | grep -qi '\[style\]\|\[semantic\]'; then
+  pass "bad_php.php: analyzed with warnings"
+else
+  fail "bad_php.php: no warnings produced"
+fi
+
 # -- Summary ------------------------------------------------------------------
 echo
 echo -e "${BOLD}Results: ${GREEN}$PASS passed${RESET}${BOLD}, ${RED}$FAIL failed${RESET}"

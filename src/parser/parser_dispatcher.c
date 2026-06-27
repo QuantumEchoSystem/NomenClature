@@ -14,10 +14,7 @@ nomen_load_parser (const char *lang_name)
     return NULL;
   void *handle = dlopen (lib_path, RTLD_NOW);
   if (!handle)
-    {
-      fprintf (stderr, "Failed to load library %s: %s\n", lib_path, dlerror ());
-      return NULL;
-    }
+    return NULL;
   typedef const TSLanguage *(*LangFunc) (void);
   LangFunc func = (LangFunc) dlsym (handle, sym_name);
   if (!func)

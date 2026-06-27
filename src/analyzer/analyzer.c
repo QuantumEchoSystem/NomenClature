@@ -8,9 +8,10 @@
 
 void
 nomen_analyze_identifier (const char *name, enum IdentifierType type,
-                          uint32_t line, const char *path, const char *ctx)
+                          uint32_t line, const char *path, const char *ctx,
+                          const char *lang)
 {
-  if (!check_identifier_style (name, type, "python"))
+  if (!check_identifier_style (name, type, lang))
     {
       char msg[128];
       snprintf (msg, sizeof (msg), "Style violation in '%s'", name);

@@ -4,12 +4,16 @@
 #include "lang_profile.h"
 #include "../utils/file_reader.h"
 #include "../analyzer/analyzer.h"
+#include <ctype.h>
+#include <stdbool.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 
 typedef struct
 {
   const char *path;
+  const char *lang;
 } CbData;
 
 static void
@@ -18,7 +22,105 @@ cb (const char *n, enum IdentifierType t, uint32_t s, uint32_t e, uint32_t ln,
 {
   (void)s; (void)e;
   const CbData *cbd = (const CbData *)d;
-  nomen_analyze_identifier (n, t, ln, cbd->path, ctx);
+  nomen_analyze_identifier (n, t, ln, cbd->path, ctx, cbd->lang);
+}
+
+static bool
+extract_identifier_after_keyword (const char *line, const char *keyword,
+                                  char *buf, size_t buf_size)
+{
+  const char *pos = strstr (line, keyword);
+  if (!pos)
+    return false;
+  pos += strlen (keyword);
+  while (*pos && isspace ((unsigned char)*pos))
+    pos++;
+  if (!*pos || (!isalpha ((unsigned char)*pos) && *pos != '_'))
+    return false;
+  size_t i = 0;
+  while (*pos && (isalnum ((unsigned char)*pos) || *pos == '_'))
+    {
+      if (i + 1 < buf_size)
+        buf[i++] = *pos;
+      pos++;
+    }
+  if (i == 0)
+    return false;
+  if (i < buf_size)
+    buf[i] = '\0';
+  return true;
+}
+
+static bool
+extract_variable_identifier (const char *line, char *buf, size_t buf_size)
+{
+  const char *pos = strchr (line, '$');
+  if (!pos)
+    return false;
+  pos++;
+  if (!*pos || (!isalpha ((unsigned char)*pos) && *pos != '_'))
+    return false;
+  size_t i = 0;
+  while (*pos && (isalnum ((unsigned char)*pos) || *pos == '_'))
+    {
+      if (i + 1 < buf_size)
+        buf[i++] = *pos;
+      pos++;
+    }
+  if (i == 0)
+    return false;
+  if (i < buf_size)
+    buf[i] = '\0';
+  return true;
+}
+
+static void
+run_fallback_scan (const char *src, size_t len, const char *path,
+                   const LangProfile *lp)
+{
+  const char *cursor = src;
+  const char *end = src + len;
+  uint32_t line_no = 1;
+
+  while (cursor < end)
+    {
+      const char *line_end = memchr (cursor, '\n', (size_t)(end - cursor));
+      size_t line_len = line_end ? (size_t)(line_end - cursor) : (size_t)(end - cursor);
+      char line_buf[1024];
+      if (line_len >= sizeof (line_buf))
+        line_len = sizeof (line_buf) - 1;
+      memcpy (line_buf, cursor, line_len);
+      line_buf[line_len] = '\0';
+
+      char ident[128];
+      if (strcmp (lp->name, "javascript") == 0)
+        {
+          if (extract_identifier_after_keyword (line_buf, "function ", ident, sizeof (ident)))
+            nomen_analyze_identifier (ident, ID_FUNCTION, line_no, path, NULL, lp->name);
+          if (extract_identifier_after_keyword (line_buf, "class ", ident, sizeof (ident)))
+            nomen_analyze_identifier (ident, ID_CLASS, line_no, path, NULL, lp->name);
+          if (extract_identifier_after_keyword (line_buf, "const ", ident, sizeof (ident)))
+            nomen_analyze_identifier (ident, ID_VARIABLE, line_no, path, NULL, lp->name);
+          if (extract_identifier_after_keyword (line_buf, "let ", ident, sizeof (ident)))
+            nomen_analyze_identifier (ident, ID_VARIABLE, line_no, path, NULL, lp->name);
+          if (extract_identifier_after_keyword (line_buf, "var ", ident, sizeof (ident)))
+            nomen_analyze_identifier (ident, ID_VARIABLE, line_no, path, NULL, lp->name);
+        }
+      else if (strcmp (lp->name, "php") == 0)
+        {
+          if (extract_identifier_after_keyword (line_buf, "function ", ident, sizeof (ident)))
+            nomen_analyze_identifier (ident, ID_FUNCTION, line_no, path, NULL, lp->name);
+          if (extract_identifier_after_keyword (line_buf, "class ", ident, sizeof (ident)))
+            nomen_analyze_identifier (ident, ID_CLASS, line_no, path, NULL, lp->name);
+          if (extract_identifier_after_keyword (line_buf, "const ", ident, sizeof (ident)))
+            nomen_analyze_identifier (ident, ID_CONSTANT, line_no, path, NULL, lp->name);
+          if (extract_variable_identifier (line_buf, ident, sizeof (ident)))
+            nomen_analyze_identifier (ident, ID_VARIABLE, line_no, path, NULL, lp->name);
+        }
+
+      line_no++;
+      cursor = line_end ? line_end + 1 : end;
+    }
 }
 
 int
@@ -41,6 +143,14 @@ run_nomen_parser (struct NomenConfig *cfg, const char *path)
   const TSLanguage *lang = nomen_load_parser (lp->lib_name);
   if (!lang)
     {
+      if (strcmp (lp->name, "javascript") == 0 || strcmp (lp->name, "php") == 0)
+        {
+          if (cfg->verbose)
+            printf ("Using fallback parser for: %s (%s)\n", path, lp->name);
+          run_fallback_scan (src, len, path, lp);
+          free (src);
+          return 0;
+        }
       free (src);
       return -1;
     }
@@ -50,7 +160,7 @@ run_nomen_parser (struct NomenConfig *cfg, const char *path)
   TSNode root = ts_tree_root_node (tree);
   if (cfg->verbose)
     printf ("Parsing AST for: %s (%s)\n", path, lp->name);
-  CbData cbd = { .path = path };
+  CbData cbd = { .path = path, .lang = lp->name };
   walk_ast (root, src, NULL, lp, cb, (void *)&cbd);
   ts_tree_delete (tree);
   ts_parser_delete (p);

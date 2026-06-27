@@ -3,35 +3,59 @@
 #include <string.h>
 
 static bool
-is_all_lowercase (const char *s)
+is_lower_snake_case (const char *s)
 {
+  if (!s || s[0] == '\0') return false;
   for (int i = 0; s[i]; i++)
-    if (isupper (s[i]) || s[i] == '-') return false;
+    if (isupper ((unsigned char)s[i]) || s[i] == '-') return false;
   return true;
 }
 
 static bool
-is_camel_or_pascal (const char *s, bool pascal)
+is_lower_camel_case (const char *s)
 {
   if (!s || s[0] == '\0') return false;
-  if (pascal && !isupper (s[0])) return false;
-  if (!pascal && !islower (s[0])) return false;
+  if (!islower ((unsigned char)s[0])) return false;
   return strchr (s, '_') == NULL;
+}
+
+static bool
+is_pascal_case (const char *s)
+{
+  if (!s || s[0] == '\0') return false;
+  if (!isupper ((unsigned char)s[0])) return false;
+  return strchr (s, '_') == NULL;
+}
+
+static bool
+is_upper_snake_case (const char *s)
+{
+  if (!s || s[0] == '\0') return false;
+  for (int i = 0; s[i]; i++)
+    if (islower ((unsigned char)s[i])) return false;
+  return true;
 }
 
 bool
 check_identifier_style (const char *name, enum IdentifierType type, const char *lang)
 {
-  (void)lang;
+  if (!name || !*name)
+    return true;
+
   if (type == ID_CONSTANT)
-    {
-      for (int i = 0; name[i]; i++)
-        if (islower (name[i])) return false;
-      return true;
-    }
+    return is_upper_snake_case (name);
+
   if (type == ID_CLASS)
-    return is_camel_or_pascal (name, true);
+    return is_pascal_case (name);
+
+  if (lang && (strcmp (lang, "javascript") == 0 || strcmp (lang, "php") == 0))
+    return is_lower_camel_case (name) || is_lower_snake_case (name);
+
+  if (lang && strcmp (lang, "go") == 0)
+    return strchr (name, '_') == NULL;
+
+  /* Default Python-style rules */
   if (type == ID_FUNCTION || type == ID_VARIABLE)
-    return is_all_lowercase (name);
+    return is_lower_snake_case (name);
   return true;
 }
