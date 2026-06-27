@@ -2,21 +2,17 @@
 #include "parser.h"
 #include "ast_walker.h"
 #include "../utils/file_reader.h"
-#include "../analyzer/style_check.h"
-#include "../utils/reporter.h"
-#include <stdio.h>
+#include "../analyzer/analyzer.h"
 #include <stdlib.h>
+#include <stdio.h>
+
 static void
-nomen_analyze_cb (const char *name, enum IdentifierType type, uint32_t start, uint32_t end, uint32_t line, void *data)
+cb (const char *n, enum IdentifierType t, uint32_t s, uint32_t e, uint32_t ln, void *d)
 {
-  (void)start; (void)end;
-  if (!check_identifier_style (name, type, "python"))
-    {
-      char msg[128];
-      snprintf (msg, sizeof (msg), "Style violation in '%s'", name);
-      report_warning ((const char *)data, line, msg, NULL);
-    }
+  (void)s; (void)e;
+  nomen_analyze_identifier (n, t, ln, (const char *)d);
 }
+
 int
 run_nomen_parser (struct NomenConfig *cfg, const char *path)
 {
@@ -36,7 +32,7 @@ run_nomen_parser (struct NomenConfig *cfg, const char *path)
   TSNode root = ts_tree_root_node (tree);
   if (cfg->verbose)
     printf ("Parsing AST for: %s\n", path);
-  walk_ast (root, src, nomen_analyze_cb, (void *)path);
+  walk_ast (root, src, cb, (void *)path);
   ts_tree_delete (tree);
   ts_parser_delete (p);
   free (src);

@@ -1,5 +1,19 @@
 2026-06-27  AI Coding Assistant  <agent@nomenclature.org>
 
+	* src/dictionary/dictionary.h: Declared lookup functions.
+	* src/dictionary/dict_anti.c: Implemented anti-pattern list lookup.
+	* src/dictionary/dict_tech.c: Implemented technical word list lookup.
+	* src/dictionary/dict_core_data.h: Defined sorted core English words array.
+	* src/dictionary/dict_core.c: Implemented core dictionary binary search lookup.
+	* src/analyzer/semantic_check.h: Declared check_identifier_semantics.
+	* src/analyzer/semantic_check.c: Implemented camel/Pascal case transition word splitting and validation.
+	* src/analyzer/analyzer.h: Declared high-level analysis dispatcher.
+	* src/analyzer/analyzer.c: Implemented high-level analysis dispatcher calling style and semantic checks.
+	* src/parser/parse_runner.c: Delegated identifier analysis to analyzer module.
+	* Makefile: Updated compilation units and targets.
+
+2026-06-27  AI Coding Assistant  <agent@nomenclature.org>
+
 	* src/parser/parser.h: Declared IdentifierType and python id type resolver.
 	* src/parser/parser_dispatcher.c: Implemented dynamic loader.
 	* src/parser/parser_python.c: Implemented python node classification.

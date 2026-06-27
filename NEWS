@@ -1,5 +1,13 @@
 NomenClature NEWS -- history of user-visible changes.
 
+* Version 0.2.0 (2026-06-27)
+  SECOND MILESTONE: Semantic checker functional. Performs split word tokenization
+  on camel/snake/PascalCase and checks them against the three dictionaries.
+
+* Version 0.1.1 (2026-06-27)
+  Dictionary subsystem added. Custom fast binary search on sorted const arrays
+  for Core, Technical, and Anti-Pattern word lists.
+
 * Version 0.1.0 (2026-06-27)
   FIRST MILESTONE: Python files get style warnings. Integrates dynamic
   loading of Python parser and AST-based naming style checks.

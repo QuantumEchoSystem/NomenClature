@@ -6,7 +6,10 @@ SRCS = src/main.c src/utils/safe_string.c src/utils/cli.c \
        src/utils/file_reader.c src/parser/parser_dispatcher.c \
        src/parser/parser_python.c src/parser/ast_walker.c \
        src/parser/parse_runner.c src/analyzer/style_check.c \
-       src/utils/reporter.c lib/tree-sitter/lib/src/lib.c
+       src/utils/reporter.c src/dictionary/dict_anti.c \
+       src/dictionary/dict_tech.c src/dictionary/dict_core.c \
+       src/analyzer/semantic_check.c src/analyzer/analyzer.c \
+       lib/tree-sitter/lib/src/lib.c
 OBJS = $(SRCS:.c=.o)
 TARGET = nomenclature
 
