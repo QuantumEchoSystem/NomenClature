@@ -332,7 +332,7 @@ show_identifier_violations (const char *path, const char *src, size_t len,
                   fix = "use mixedCaps (e.g. parseResponse)";
                 }
             }
-          else if (lang && (strcmp (lang, "javascript") == 0 || strcmp (lang, "php") == 0))
+          else if (lang && strcmp (lang, "javascript") == 0)
             {
               /* PHP/JS: camelCase preferred for variables/functions */
               if (has_underscore && !has_upper)
