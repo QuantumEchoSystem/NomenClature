@@ -320,6 +320,17 @@ nomenclature/
 | Read files manually | ~50,000 |
 | `nomenclature --json -l python -d src/` | ~2,000 |
 
+### Why Use It?
+
+If NomenClature is installed, an AI agent should run it **first** before
+exploring code manually. Instead of reading 10+ files to understand naming
+patterns, one command provides:
+- All identifier roles (class, function, variable, constant)
+- Naming violations across the entire codebase
+- Specific locations for refactoring
+
+This saves tokens and gives a complete picture in seconds.
+
 ### Use Cases
 
 - **Code review**: Find all naming violations in one pass
