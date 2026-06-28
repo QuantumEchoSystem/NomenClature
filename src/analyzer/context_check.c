@@ -4,7 +4,7 @@
 #include <ctype.h>
 
 static bool is_bill (const char *w) {
-  static const char *const b[] = { "amount", "billing", "calculate", "calculator", "cost", "credit", "customer", "debit", "discount", "fee", "finance", "fiscal", "generate", "income", "invoice", "limit", "payment", "prefix", "price", "qty", "quantity", "quote", "rate", "receipt", "refund", "revenue", "subtotal", "sum", "tax", "total", "unit", "wallet" };
+  static const char *const b[] = { "amount", "billing", "calculate", "calculator", "cost", "credit", "customer", "data", "debit", "discount", "fee", "finance", "fiscal", "generate", "income", "invoice", "limit", "payment", "prefix", "price", "qty", "quantity", "quote", "rate", "receipt", "refund", "revenue", "sale", "sales", "subtotal", "sum", "tax", "total", "unit", "wallet" };
   for (size_t i = 0; i < sizeof(b) / sizeof(b[0]); i++) if (strcmp (b[i], w) == 0) return true;
   return false;
 }
