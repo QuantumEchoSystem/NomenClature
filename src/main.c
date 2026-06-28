@@ -214,15 +214,15 @@ is_keyword (const char *w)
     "base", "bool", "break", "byte", "case", "catch", "char", "class",
     "cls", "const", "continue", "def", "default", "del", "die", "do",
     "double", "echo", "else", "enum", "except", "exec", "exit", "extends",
-    "false", "final", "finally", "float", "fn", "for", "from", "func",
+    "false", "False", "final", "finally", "float", "fn", "for", "from", "func",
     "function", "global", "go", "goto", "if", "implements", "import",
     "in", "include", "instanceof", "int", "interface", "is", "lambda",
     "let", "long", "loop", "match", "mod", "move", "namespace", "new",
-    "nil", "none", "not", "null", "object", "of", "once", "or", "package",
+    "nil", "none", "None", "not", "null", "object", "of", "once", "or", "package",
     "pass", "print", "private", "protected", "pub", "public", "raise",
     "readonly", "ref", "require", "return", "sealed", "self", "short",
     "static", "string", "struct", "super", "switch", "this", "throw",
-    "trait", "true", "try", "type", "typeof", "undefined", "unless",
+    "trait", "true", "True", "try", "type", "typeof", "undefined", "unless",
     "unsafe", "use", "var", "virtual", "void", "volatile", "when",
     "where", "while", "with", "xor", "yield",
     NULL
@@ -232,7 +232,198 @@ is_keyword (const char *w)
   return false;
 }
 
-/* ── Identifier naming convention check ───────────────────────────────────── */
+/* ── Context-aware identifier type detection ──────────────────────────────── */
+
+enum IdRole { ROLE_UNKNOWN, ROLE_CLASS, ROLE_FUNCTION, ROLE_VARIABLE, ROLE_CONSTANT };
+
+/* Detect what role an identifier plays based on surrounding context */
+static enum IdRole
+detect_role (const char *line, size_t id_pos, const char *ident, const char *lang)
+{
+  /* Look at what comes BEFORE this identifier */
+  /* Build a prefix buffer (text before the identifier) */
+  char prefix[512] = {0};
+  size_t plen = id_pos < sizeof(prefix) - 1 ? id_pos : sizeof(prefix) - 1;
+  memcpy(prefix, line, plen);
+  prefix[plen] = '\0';
+
+  /* Look at what comes AFTER this identifier (suffix) */
+  size_t line_len = strlen(line);
+  char suffix[256] = {0};
+  size_t spos = id_pos + strlen(ident);
+  size_t slen = (spos < line_len) ? line_len - spos : 0;
+  if (slen >= sizeof(suffix)) slen = sizeof(suffix) - 1;
+  memcpy(suffix, line + spos, slen);
+  suffix[slen] = '\0';
+
+  /* === Parameter detection (highest priority) === */
+  /* If identifier is inside parentheses, it's likely a parameter */
+  {
+    bool in_parens = false;
+    for (size_t p = 0; p < id_pos; p++)
+      {
+        if (line[p] == '(') in_parens = true;
+        if (line[p] == ')') in_parens = false;
+      }
+    if (in_parens)
+      return ROLE_VARIABLE;
+  }
+
+  /* === Class/Type detection === */
+  /* Python/JS/PHP: class Foo */
+  if (strstr(prefix, "class ") != NULL)
+    return ROLE_CLASS;
+  /* Go: type Foo struct — struct comes AFTER the name, so just check for type */
+  if (lang && strcmp(lang, "go") == 0 && strstr(prefix, "type ") != NULL)
+    return ROLE_CLASS;
+  /* C: typedef struct Foo, struct Foo, or typedef name after } */
+  if (strstr(prefix, "typedef struct ") != NULL || strstr(prefix, "struct ") != NULL)
+    return ROLE_CLASS;
+  if (lang && strcmp(lang, "c") == 0 && strchr(prefix, '}') != NULL)
+    return ROLE_CLASS;
+
+  /* === Function/Method detection === */
+  /* Python: def foo */
+  if (strstr(prefix, "def ") != NULL)
+    return ROLE_FUNCTION;
+  /* JS/PHP: function foo */
+  if (strstr(prefix, "function ") != NULL)
+    return ROLE_FUNCTION;
+  /* Go: func foo */
+  if (strstr(prefix, "func ") != NULL)
+    return ROLE_FUNCTION;
+  /* JS/PHP class methods: name( without 'function' keyword — check if indented and followed by ( */
+  if (strchr(suffix, '(') != NULL && lang)
+    {
+      if (strcmp(lang, "javascript") == 0 || strcmp(lang, "php") == 0)
+        {
+          /* If prefix is only whitespace (indented method), it's a class method */
+          bool only_spaces = true;
+          for (size_t p = 0; prefix[p]; p++)
+            if (prefix[p] != ' ' && prefix[p] != '\t')
+              { only_spaces = false; break; }
+          if (only_spaces && strlen(prefix) > 0)
+            return ROLE_FUNCTION;
+        }
+    }
+  /* C: return_type name( — detect '(' after identifier with a type-like prefix */
+  if (strchr(suffix, '(') != NULL && lang && strcmp(lang, "c") == 0)
+    {
+      /* Trim trailing spaces from prefix for C type matching */
+      size_t plen2 = strlen(prefix);
+      while (plen2 > 0 && prefix[plen2 - 1] == ' ')
+        prefix[--plen2] = '\0';
+
+      /* Heuristic: prefix ends with a known C type or qualifier */
+      const char *c_types[] = {
+        "int", "void", "char", "float", "double", "long", "short",
+        "unsigned", "signed", "size_t", "bool", "static", "extern",
+        "inline", "const", "struct", "enum", "union",
+        NULL
+      };
+      for (int t = 0; c_types[t]; t++)
+        {
+          size_t tlen = strlen(c_types[t]);
+          if (plen2 >= tlen &&
+              strncmp(prefix + plen2 - tlen, c_types[t], tlen) == 0)
+            return ROLE_FUNCTION;
+        }
+    }
+
+  /* === Constant detection === */
+  /* All caps identifier: MAX_RETRIES, API_KEY, etc. */
+  bool all_upper = true;
+  for (size_t k = 0; ident[k]; k++)
+    {
+      if (islower((unsigned char)ident[k]) && ident[k] != '_')
+        { all_upper = false; break; }
+    }
+  if (all_upper && strlen(ident) > 2)
+    return ROLE_CONSTANT;
+
+  /* Python: FOO = ... at module level (heuristic: no leading spaces) */
+  if (lang && strcmp(lang, "python") == 0)
+    {
+      size_t sp = 0;
+      while (sp < id_pos && line[sp] == ' ') sp++;
+      if (sp == 0 && all_upper)
+        return ROLE_CONSTANT;
+    }
+
+  /* Default: it's a variable */
+  return ROLE_VARIABLE;
+}
+
+/* Get the expected style name for a role + language */
+static const char *
+role_expected_style (enum IdRole role, const char *lang)
+{
+  if (role == ROLE_CLASS) return "PascalCase";
+  if (role == ROLE_CONSTANT) return "UPPER_SNAKE_CASE";
+
+  if (lang)
+    {
+      if (strcmp(lang, "python") == 0) return "snake_case";
+      if (strcmp(lang, "go") == 0) return "mixedCaps (camelCase, no underscores)";
+      if (strcmp(lang, "javascript") == 0) return "camelCase";
+      if (strcmp(lang, "php") == 0) return "camelCase or snake_case";
+    }
+  return "camelCase";
+}
+
+/* Check if an identifier matches the expected style for its role */
+static bool
+matches_role_style (const char *ident, enum IdRole role, const char *lang)
+{
+  if (!ident || !ident[0]) return true;
+
+  /* Constants: must be UPPER_SNAKE_CASE */
+  if (role == ROLE_CONSTANT)
+    {
+      for (int i = 0; ident[i]; i++)
+        if (islower((unsigned char)ident[i]) && ident[i] != '_')
+          return false;
+      return true;
+    }
+
+  /* Classes: must be PascalCase */
+  if (role == ROLE_CLASS)
+    {
+      if (!isupper((unsigned char)ident[0])) return false;
+      if (strchr(ident, '_') != NULL) return false;
+      return true;
+    }
+
+  /* Functions/Variables: language-dependent */
+  if (role == ROLE_FUNCTION || role == ROLE_VARIABLE)
+    {
+      if (lang && strcmp(lang, "python") == 0)
+        {
+          /* Python: snake_case — no uppercase allowed */
+          for (int i = 0; ident[i]; i++)
+            if (isupper((unsigned char)ident[i]))
+              return false;
+          return true;
+        }
+      if (lang && strcmp(lang, "go") == 0)
+        {
+          /* Go: mixedCaps — no underscores allowed */
+          if (strchr(ident, '_') != NULL) return false;
+          return true;
+        }
+      if (lang && strcmp(lang, "php") == 0)
+        {
+          /* PHP: camelCase or snake_case — both are acceptable */
+          return true;
+        }
+      /* JS/C: camelCase — no underscores, starts lowercase */
+      if (strchr(ident, '_') != NULL) return false;
+      if (!islower((unsigned char)ident[0])) return false;
+      return true;
+    }
+
+  return true;
+}
 
 static void
 show_identifier_violations (const char *path, const char *src, size_t len,
@@ -258,6 +449,13 @@ show_identifier_violations (const char *path, const char *src, size_t len,
       if (first < line_len && line_buf[first] == '#') goto next_line;
       if (first + 1 < line_len && line_buf[first] == '/' && line_buf[first + 1] == '/')
         goto next_line;
+
+      /* Truncate line at inline comment (# or //) */
+      for (size_t ci = 0; ci + 1 < line_len; ci++)
+        {
+          if (line_buf[ci] == '#') { line_len = ci; line_buf[ci] = '\0'; break; }
+          if (line_buf[ci] == '/' && line_buf[ci + 1] == '/') { line_len = ci; line_buf[ci] = '\0'; break; }
+        }
 
       for (size_t i = 0; i < line_len; )
         {
@@ -294,64 +492,23 @@ show_identifier_violations (const char *path, const char *src, size_t len,
           /* Skip dunder methods (__init__, __construct, etc.) */
           if (ident[0] == '_' && ident[1] == '_') continue;
 
-          /* Skip valid constants (UPPER_SNAKE_CASE) */
-          if (check_identifier_style (ident, ID_CONSTANT, lang)) continue;
+          /* Detect what role this identifier plays */
+          enum IdRole role = detect_role (line_buf, id_start, ident, lang);
 
-          /* Skip valid class names (PascalCase) */
-          if (check_identifier_style (ident, ID_CLASS, lang)) continue;
-
-          /* Check for style violations */
-          bool has_upper = false, has_underscore = false;
-          for (size_t k = 0; ident[k]; k++)
+          /* Check if it matches the expected style for its role */
+          if (!matches_role_style (ident, role, lang))
             {
-              if (isupper ((unsigned char)ident[k])) has_upper = true;
-              if (ident[k] == '_') has_underscore = true;
-            }
-
-          bool bad = false;
-          const char *problem = "";
-          const char *fix = "";
-
-          if (lang && strcmp (lang, "python") == 0)
-            {
-              /* Python: snake_case required for functions/variables */
-              if (has_upper && !has_underscore)
-                {
-                  bad = true;
-                  problem = "camelCase detected";
-                  fix = "use snake_case (e.g. parse_response)";
-                }
-            }
-          else if (lang && strcmp (lang, "go") == 0)
-            {
-              /* Go: no underscores */
-              if (has_underscore)
-                {
-                  bad = true;
-                  problem = "has underscores";
-                  fix = "use mixedCaps (e.g. parseResponse)";
-                }
-            }
-          else if (lang && strcmp (lang, "javascript") == 0)
-            {
-              /* PHP/JS: camelCase preferred for variables/functions */
-              if (has_underscore && !has_upper)
-                {
-                  /* snake_case should be camelCase */
-                  bad = true;
-                  problem = "snake_case detected";
-                  fix = "use camelCase (e.g. parseResponse)";
-                }
-            }
-
-          if (bad)
-            {
+              const char *expected = role_expected_style (role, lang);
+              const char *role_str = (role == ROLE_CLASS) ? "class" :
+                                     (role == ROLE_FUNCTION) ? "function" :
+                                     (role == ROLE_CONSTANT) ? "constant" : "variable";
               if (use_color)
                 printf (COL_WHITE "%s" COL_RESET ":" COL_BLUE "%u" COL_RESET ": "
-                        COL_WHITE "%s" COL_RESET " ❯ " COL_ORANGE "%s → %s" COL_RESET "\n",
-                        path, line_no, ident, problem, fix);
+                        COL_WHITE "%s" COL_RESET " ❯ " COL_ORANGE "%s is %s, use %s" COL_RESET "\n",
+                        path, line_no, ident, role_str, ident, expected);
               else
-                printf ("%s:%u: %s ❯ %s → %s\n", path, line_no, ident, problem, fix);
+                printf ("%s:%u: %s ❯ %s is %s, use %s\n",
+                        path, line_no, ident, role_str, ident, expected);
             }
         }
 
