@@ -14,7 +14,8 @@ struct NomenConfig {
   int  n_paths;
   char *search_terms[MAX_SEARCH_TERMS];  /* -s search terms */
   int  n_search_terms;
-  bool dict_mode;          /* -dic: show dictionary classification */
+  bool dict_mode;          /* --dict: show dictionary classification */
+  bool identifier_mode;    /* -i: show identifier naming violations */
   bool json;
   bool strict;
   bool no_context;

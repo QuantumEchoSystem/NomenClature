@@ -16,6 +16,7 @@ print_help (void)
         "  -l, --language LANG   Force language (python, c, javascript, php, go)\n"
         "  -d, --dir PATH        Input file or directory (repeatable)\n"
         "  -s, --search TERM     Search for specific identifier(s) (repeatable)\n"
+        "  -i, --identifier      Show identifier naming convention violations\n"
         "      --dict            Show dictionary classification for identifiers\n"
         "\n"
         "Output options:\n"
@@ -37,7 +38,8 @@ print_help (void)
         "Examples:\n"
         "  nomenclature -l php -d src/                  Scan PHP directory\n"
         "  nomenclature -l php -d app.php -s sendtoapi  Search for identifier\n"
-        "  nomenclature -l python -d main.py -dic       Show dictionary info\n"
+        "  nomenclature -l php -d app.php -i            Show naming violations\n"
+        "  nomenclature -l python -d main.py --dict     Show dictionary info\n"
         "  nomenclature --json -l php -d src/           JSON output for CI\n"
         "  nomenclature src/                            Auto-detect language\n"
         "\n"
@@ -57,6 +59,7 @@ parse_arguments (struct NomenConfig *cfg, int argc, char **argv)
     {"language",   required_argument, 0, 'l'},
     {"dir",        required_argument, 0, 'd'},
     {"search",     required_argument, 0, 's'},
+    {"identifier", no_argument,       0, 'i'},
     {"dict",       no_argument,       0, 0x100},
     {"json",       no_argument,       0, 'j'},
     {"no-syntax",  no_argument,       0, 0x101},
@@ -68,7 +71,7 @@ parse_arguments (struct NomenConfig *cfg, int argc, char **argv)
     {0, 0, 0, 0}
   };
   int opt;
-  while ((opt = getopt_long (argc, argv, "l:d:s:jvVhn", long_opts, NULL)) != -1)
+  while ((opt = getopt_long (argc, argv, "l:d:s:ijvVhn", long_opts, NULL)) != -1)
     {
       switch (opt)
         {
@@ -97,6 +100,7 @@ parse_arguments (struct NomenConfig *cfg, int argc, char **argv)
             }
           break;
         case 0x100: cfg->dict_mode = true; break;
+        case 'i':   cfg->identifier_mode = true; break;
         case 'j':   cfg->json = true; break;
         case 0x101: cfg->no_syntax = true; break;
         case 'n':   cfg->no_context = true; break;
