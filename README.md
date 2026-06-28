@@ -1,7 +1,7 @@
 # NomenClature
 
 [![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue.svg)](COPYING)
-[![Version](https://img.shields.io/badge/version-0.4.0-green.svg)](https://github.com/QuantumEchoSystem/NomenClature/releases)
+[![Version](https://img.shields.io/badge/version-0.4.1-green.svg)](https://github.com/QuantumEchoSystem/NomenClature/releases)
 [![CI](https://github.com/QuantumEchoSystem/NomenClature/actions/workflows/ci.yml/badge.svg)](https://github.com/QuantumEchoSystem/NomenClature/actions)
 
 **The Art and Science of Naming Things Right.**
@@ -35,6 +35,9 @@ make
 
 # Analyze a PHP file (syntax + semantics)
 ./build/bin/nomenclature -l php -d src/payment.php
+
+# Check naming conventions
+./build/bin/nomenclature -l php -d src/ -i
 
 # Search for an identifier
 ./build/bin/nomenclature -l php -d src/ -s sendToApi
@@ -116,6 +119,7 @@ nomenclature -l LANG -d PATH [-s TERM...] [--dict]
 | `-l, --language LANG`  | Force language (python, c, javascript, php, go)  |
 | `-d, --dir PATH`       | Input file or directory (repeatable)             |
 | `-s, --search TERM`    | Search for specific identifier(s) (repeatable)   |
+| `-i, --identifier`     | Show identifier naming convention violations     |
 | `--dict`               | Show dictionary classification for identifiers   |
 
 ### Output Options
@@ -135,6 +139,9 @@ nomenclature -l LANG -d PATH [-s TERM...] [--dict]
 ```bash
 # Scan a PHP directory
 nomenclature -l php -d src/
+
+# Check naming conventions
+nomenclature -l php -d src/ -i
 
 # Search for a specific identifier
 nomenclature -l php -d src/ -s sendToApi -s processPayment
@@ -171,7 +178,7 @@ NomenClature searches upward from the current directory to find this file.
 ### Terminal (default)
 
 ```
-You are using nomenclature v0.4.0
+You are using nomenclature v0.4.1
 (Language: php)
 
 Syntax check (php): PASS
@@ -218,6 +225,15 @@ payment.php:5  cfg                → [tech]
 Search results:
 src/payment.php:13:         $res = $this->sendToApi($tx);
 src/payment.php:26:     private function sendToApi($payload) {
+```
+
+### Identifier Mode (`-i`)
+
+```
+Identifier results:
+src/payment.php:4: user_management ❯ class is user_management, use PascalCase
+src/payment.php:8: user_name ❯ variable is user_name, use camelCase
+src/payment.php:12: get_user_by_id ❯ function is get_user_by_id, use camelCase
 ```
 
 ---

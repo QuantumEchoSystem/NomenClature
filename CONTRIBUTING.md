@@ -20,6 +20,8 @@ make
 make test
 ```
 
+**Note:** `make test` builds and runs both unit tests (20) and integration tests (14).
+
 ## Project Structure
 
 ```

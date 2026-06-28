@@ -66,11 +66,12 @@ NomenClature is a semantic linter that analyzes source code identifiers for mean
 
 #### Style Checker (`style_check.c`)
 Validates naming conventions:
-- **camelCase**: variables, methods
-- **PascalCase**: classes
-- **snake_case**: Python variables
-- **UPPER_SNAKE**: constants
-- Flags single-letter names, consecutive underscores
+- **camelCase**: JavaScript/PHP variables, methods
+- **PascalCase**: classes (all languages)
+- **snake_case**: Python variables, functions
+- **UPPER_SNAKE_CASE**: constants (all languages)
+- **mixedCaps**: Go variables, functions (no underscores)
+- PHP accepts both camelCase and snake_case for functions/variables
 
 #### Semantic Checker (`semantic_check.c`)
 Validates word meaningfulness:
@@ -80,6 +81,14 @@ Validates word meaningfulness:
    - Technical terms (API, HTTP, JSON, etc.)
    - Anti-patterns (tmp, data, obj, etc.)
 3. Flag cryptic or meaningless identifiers
+
+#### Context-Aware Identifier Detection (in `-i` mode)
+When using `-i` flag, identifier roles are detected from surrounding context:
+- **Class/Type detection**: `class`, `typedef struct`, `type ... struct`
+- **Function detection**: `def`, `function`, `func`, return type before `(`
+- **Constant detection**: UPPER_SNAKE_CASE, module-level constants
+- **Parameter detection**: identifiers inside parentheses are variables
+- **Magic methods skipped**: `__init__`, `__construct`, `toString`, etc.
 
 #### Context Checker (`context_check.c`)
 Analyzes identifier in scope:

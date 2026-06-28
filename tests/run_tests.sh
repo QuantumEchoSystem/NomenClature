@@ -136,7 +136,7 @@ fi
 
 # -- Test 10: unit tests -------------------------------------------------------
 section "Test 10: unit tests"
-if "$ROOT/build/tests/test_unit"; then
+if make -C "$ROOT" test-unit 2>&1 | grep -q 'tests passed'; then
   pass "test_unit: all unit tests passed"
 else
   fail "test_unit: unit tests failed"
