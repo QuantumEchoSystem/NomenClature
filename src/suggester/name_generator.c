@@ -10,9 +10,16 @@ correct_w (const char *w, bool *changed)
 {
   if (strlen (w) > 1 && !in_anti_dict (w) && (in_core_dict (w) || in_tech_dict (w)))
     return w;
+  /* Skip phonetic suggestions for very short words — soundex is unreliable */
+  if (strlen (w) <= 3)
+    return w;
   const char *s = suggest_phonetic_correction (w);
-  if (s) *changed = true;
-  return s ? s : w;
+  if (s && strcmp (s, w) != 0)
+    {
+      *changed = true;
+      return s;
+    }
+  return w;
 }
 
 bool

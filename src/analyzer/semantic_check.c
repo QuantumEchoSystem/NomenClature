@@ -15,11 +15,15 @@ is_word_ok (const char *word)
 bool
 check_identifier_semantics (const char *name)
 {
+  if (!name || !name[0]) return true;
   int len = strlen (name);
+  /* Skip leading underscores (common in __construct, __init, etc.) */
   int start = 0;
-  for (int i = 0; i <= len; i++)
+  while (start < len && name[start] == '_') start++;
+  if (start >= len) return true;  /* all underscores */
+  for (int i = start; i <= len; i++)
     {
-      bool is_trans = (i > 0 && islower (name[i - 1]) && isupper (name[i]));
+      bool is_trans = (i > start && islower (name[i - 1]) && isupper (name[i]));
       bool is_bound = (name[i] == '_' || isdigit (name[i]) || name[i] == '\0' || is_trans);
       if (is_bound)
         {
