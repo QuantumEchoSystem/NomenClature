@@ -1,0 +1,18 @@
+# NomenClature Configuration Example
+# Place this file in your project root or working directory
+
+[nomenclature]
+# Enable verbose output
+verbose = false
+
+# Language to parse (auto-detect if not specified)
+# language = "python"
+
+# Output format as JSON
+json = false
+
+# Strict mode: treat warnings as errors
+strict = false
+
+# Disable context-aware analysis
+no-context = false

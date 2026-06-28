@@ -1,0 +1,79 @@
+.TH NOMENCLATURE 1 "2026-06-27" "version 0.3.0" "User Commands"
+.SH NAME
+nomenclature \- semantic linter for source code identifiers
+.SH SYNOPSIS
+.B nomenclature
+[\fIOPTIONS\fR] \fIFILE\fR|\fIDIRECTORY\fR...
+.SH DESCRIPTION
+.B nomenclature
+analyzes source code to check whether identifiers (variables, functions, classes) are meaningful and follow naming conventions.
+.PP
+It supports Python with Tree-sitter parsing and provides fallback analysis for JavaScript and PHP.
+.SH OPTIONS
+.TP
+.BR \-\-version
+Display version information and exit.
+.TP
+.BR \-\-json
+Output warnings in JSON format for automation.
+.TP
+.BR \-\-verbose
+Enable verbose output.
+.TP
+.BR \-\-strict
+Treat warnings as errors (non-zero exit when warnings are found).
+.TP
+.BR \-\-language=\fILANG\fR
+Force specific language parser (python, javascript, php).
+.TP
+.BR \-\-no\-context
+Disable context-aware analysis.
+.SH CONFIGURATION
+Create a
+.B .nomenclature.toml
+file in your project root:
+.PP
+.nf
+[nomenclature]
+verbose = true
+language = "python"
+.fi
+.SH EXAMPLES
+Analyze a single file:
+.PP
+.nf
+    nomenclature src/main.py
+.fi
+.PP
+Analyze entire directory:
+.PP
+.nf
+    nomenclature src/
+.fi
+.PP
+Output JSON for CI:
+.PP
+.nf
+    nomenclature --json src/ > report.json
+.fi
+.SH EXIT STATUS
+.TP
+.B 0
+No warnings found, or warnings were reported without \fB\-\-strict\fR
+.TP
+.B 1
+Warnings found with \fB\-\-strict\fR, or a fatal error occurred
+.SH FILES
+.TP
+.B .nomenclature.toml
+Project configuration file
+.SH AUTHOR
+Written by NomenClature Contributors
+.SH REPORTING BUGS
+Report bugs at: https://github.com/nomenclature/nomenclature/issues
+.SH COPYRIGHT
+Copyright © 2026 NomenClature Contributors
+.br
+MIT License
+.SH SEE ALSO
+Full documentation at: https://github.com/nomenclature/nomenclature

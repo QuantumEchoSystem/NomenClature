@@ -9,7 +9,7 @@
 void
 nomen_analyze_identifier (const char *name, enum IdentifierType type,
                           uint32_t line, const char *path, const char *ctx,
-                          const char *lang)
+                          const char *lang, bool no_context)
 {
   if (!check_identifier_style (name, type, lang))
     {
@@ -24,7 +24,7 @@ nomen_analyze_identifier (const char *name, enum IdentifierType type,
       bool has_sug = generate_name_suggestion (name, suggest, sizeof (suggest));
       report_warning (path, line, DIAG_SEMANTIC, msg, has_sug ? suggest : NULL);
     }
-  if (!check_context_appropriateness (name, ctx))
+  if (!no_context && !check_context_appropriateness (name, ctx))
     {
       char msg[192];
       snprintf (msg, sizeof (msg),
