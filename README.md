@@ -311,15 +311,33 @@ nomenclature/
 
 ## For Agents
 
-NomenClature is designed to be used **by AI agents**, not to replace them.
+**Stop reading files to find naming issues.** One command does it all.
 
-The tool **detects** and **reports** — it never modifies your code. An agent
-uses the structured output to understand codebases faster, identify naming
-problems, and make informed refactoring decisions.
+### Token Savings
 
-Use `--json` for machine-readable output. Use `--dict` to understand the
-vocabulary of a codebase. Use `-s` to locate specific identifiers across
-large projects.
+| Method | Tokens (100 files) |
+|--------|-------------------|
+| Read files manually | ~50,000 |
+| `nomenclature --json -l python -d src/` | ~2,000 |
+
+### Use Cases
+
+- **Code review**: Find all naming violations in one pass
+- **Refactoring**: Locate specific identifiers with `-s`
+- **Quality gate**: Run before commit with `--strict`
+
+### Quick Start
+
+```bash
+# Get full analysis (JSON for parsing)
+nomenclature --json -l python -d src/
+
+# Find a specific identifier
+nomenclature -l php -d src/ -s processPayment
+
+# Check naming conventions
+nomenclature -l python -d src/ -i
+```
 
 ---
 
