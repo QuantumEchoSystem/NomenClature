@@ -44,8 +44,6 @@ apply_key_value (struct NomenConfig *cfg, const char *key, const char *val)
     cfg->json = (strcmp (val, "true") == 0);
   else if (strcmp (key, "verbose") == 0)
     cfg->verbose = (strcmp (val, "true") == 0);
-  else if (strcmp (key, "fix") == 0)
-    cfg->fix = (strcmp (val, "true") == 0);
 }
 
 /* Try to open and parse CONFIG_NAME in 'dir'.  Returns 1 on success,

@@ -6,7 +6,6 @@
 /* Global configuration structure for NomenClature */
 struct NomenConfig {
   char *language;
-  bool fix;
   bool json;
   bool strict;
   bool no_context;

@@ -5,6 +5,9 @@
 #include <assert.h>
 #include "../src/analyzer/soundex.h"
 #include "../src/utils/safe_string.h"
+#include "../src/analyzer/style_check.h"
+#include "../src/analyzer/semantic_check.h"
+#include "../src/parser/parser.h"
 
 static int tests_run = 0;
 static int tests_passed = 0;
@@ -20,15 +23,19 @@ static int tests_passed = 0;
   } \
   static void test_##name(void)
 
-/* Test soundex algorithm */
+/* ── Soundex ──────────────────────────────────────────────────────────────── */
+
 TEST(soundex_basic)
 {
   char result[5];
   soundex("Smith", result);
   assert(strcmp(result, "S530") == 0);
-  
+
   soundex("Johnson", result);
   assert(strcmp(result, "J525") == 0);
+
+  soundex("Williams", result);
+  assert(strcmp(result, "W452") == 0);
 }
 
 TEST(soundex_similar_names)
@@ -37,27 +44,156 @@ TEST(soundex_similar_names)
   soundex("Robert", r1);
   soundex("Rupert", r2);
   assert(strcmp(r1, r2) == 0);
+
+  soundex("Ashcraft", r1);
+  soundex("Ashcroft", r2);
+  assert(strcmp(r1, r2) == 0);
 }
 
-/* Test safe string functions */
+TEST(soundex_edge_cases)
+{
+  char result[5];
+  soundex("", result);
+  assert(strcmp(result, "0000") == 0);
+
+  soundex(NULL, result);
+  assert(strcmp(result, "0000") == 0);
+
+  soundex("A", result);
+  assert(result[0] == 'A');
+  assert(result[4] == '\0');
+}
+
+/* ── Safe String ──────────────────────────────────────────────────────────── */
+
 TEST(safe_string_copy)
 {
   char dest[10];
-  safe_strcpy (dest, sizeof (dest), "Hello");
-  assert (strcmp (dest, "Hello") == 0);
+  int r = safe_strcpy(dest, sizeof(dest), "Hello");
+  assert(strcmp(dest, "Hello") == 0);
+  assert(r == 0);
 
-  safe_strcpy (dest, sizeof (dest), "VeryLongString");
+  r = safe_strcpy(dest, sizeof(dest), "VeryLongString");
   assert(strlen(dest) < sizeof(dest));
+  assert(r == 1);  /* truncated */
 }
+
+TEST(safe_string_copy_null)
+{
+  assert(safe_strcpy(NULL, 10, "test") == -1);
+  assert(safe_strcpy((char *)"", 0, "test") == -1);
+}
+
+TEST(safe_string_format)
+{
+  char buf[32];
+  int r = safe_sprintf(buf, sizeof(buf), "hello %s %d", "world", 42);
+  assert(r >= 0);
+  assert(strcmp(buf, "hello world 42") == 0);
+}
+
+TEST(safe_string_format_truncate)
+{
+  char buf[8];
+  int r = safe_sprintf(buf, sizeof(buf), "abcdefghijk");
+  assert(r < 0);
+}
+
+TEST(safe_string_concat)
+{
+  char buf[20] = {0};
+  safe_strcpy(buf, sizeof(buf), "Hello");
+  int r = safe_strcat(buf, sizeof(buf), " World");
+  assert(r == 0);
+  assert(strcmp(buf, "Hello World") == 0);
+}
+
+/* ── Style Check ──────────────────────────────────────────────────────────── */
+
+TEST(style_python_good_names)
+{
+  assert(check_identifier_style("calculate_total", ID_FUNCTION, "python") == true);
+  assert(check_identifier_style("InvoiceProcessor", ID_CLASS, "python") == true);
+  assert(check_identifier_style("MAX_RETRIES", ID_CONSTANT, "python") == true);
+}
+
+TEST(style_python_bad_names)
+{
+  /* camelCase is wrong for Python functions */
+  assert(check_identifier_style("calculateTotal", ID_FUNCTION, "python") == false);
+  /* snake_case is wrong for Python classes */
+  assert(check_identifier_style("invoice_processor", ID_CLASS, "python") == false);
+}
+
+TEST(style_js_good_names)
+{
+  assert(check_identifier_style("calculateTotal", ID_FUNCTION, "javascript") == true);
+  assert(check_identifier_style("InvoiceProcessor", ID_CLASS, "javascript") == true);
+}
+
+TEST(style_go_good_names)
+{
+  assert(check_identifier_style("readFile", ID_FUNCTION, "go") == true);
+  assert(check_identifier_style("ReadFile", ID_FUNCTION, "go") == true);
+  /* Go rejects underscores */
+  assert(check_identifier_style("read_file", ID_FUNCTION, "go") == false);
+}
+
+TEST(style_empty_name)
+{
+  assert(check_identifier_style("", ID_VARIABLE, "python") == true);
+  assert(check_identifier_style(NULL, ID_VARIABLE, "python") == true);
+}
+
+/* ── Semantic Check ───────────────────────────────────────────────────────── */
+
+TEST(semantic_good_names)
+{
+  assert(check_identifier_semantics("user_name") == true);
+  assert(check_identifier_semantics("calculate_total") == true);
+  assert(check_identifier_semantics("invoice") == true);
+}
+
+TEST(semantic_bad_names)
+{
+  assert(check_identifier_semantics("x") == false);
+  assert(check_identifier_semantics("tmp") == false);
+  assert(check_identifier_semantics("foo") == false);
+  assert(check_identifier_semantics("bar") == false);
+  assert(check_identifier_semantics("baz") == false);
+}
+
+TEST(semantic_tech_names)
+{
+  /* Tech abbreviations should pass */
+  assert(check_identifier_semantics("buf") == true);
+  assert(check_identifier_semantics("cfg") == true);
+  assert(check_identifier_semantics("err") == true);
+}
+
+/* ── Main ─────────────────────────────────────────────────────────────────── */
 
 int main(void)
 {
   printf("Running NomenClature unit tests...\n\n");
-  
+
   run_test_soundex_basic();
   run_test_soundex_similar_names();
+  run_test_soundex_edge_cases();
   run_test_safe_string_copy();
-  
+  run_test_safe_string_copy_null();
+  run_test_safe_string_format();
+  run_test_safe_string_format_truncate();
+  run_test_safe_string_concat();
+  run_test_style_python_good_names();
+  run_test_style_python_bad_names();
+  run_test_style_js_good_names();
+  run_test_style_go_good_names();
+  run_test_style_empty_name();
+  run_test_semantic_good_names();
+  run_test_semantic_bad_names();
+  run_test_semantic_tech_names();
+
   printf("\n%d/%d tests passed\n", tests_passed, tests_run);
   return (tests_run == tests_passed) ? 0 : 1;
 }

@@ -11,7 +11,6 @@ main (int argc, char **argv)
 {
   struct NomenConfig cfg = {
     .language    = NULL,
-    .fix         = false,
     .json        = false,
     .strict      = false,
     .no_context  = false,
@@ -35,15 +34,12 @@ main (int argc, char **argv)
       return 1;
     }
 
-  if (cfg.fix)
-    fprintf (stderr, "Warning: --fix is not yet implemented; running in check-only mode.\n");
-
   /* false = don't force color (auto-detects tty) */
   reporter_init (cfg.json, false);
 
   if (cfg.verbose)
     {
-      printf ("NomenClature Semantic Linter v0.3.0\n");
+      printf ("NomenClature v0.4.0\n");
       printf ("Language: %s\n", cfg.language ? cfg.language : "auto");
     }
 
