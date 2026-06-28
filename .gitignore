@@ -57,3 +57,10 @@ coverage/
 
 # Logs (but keep ChangeLog)
 *.log
+
+# Python cache
+__pycache__/
+*.pyc
+
+# GitHub Actions (暂时忽略)
+.github/workflows/ci.yml
