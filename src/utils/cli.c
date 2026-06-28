@@ -106,7 +106,7 @@ parse_arguments (struct NomenConfig *cfg, int argc, char **argv)
         case 'n':   cfg->no_context = true; break;
         case 0x102: cfg->strict = true; break;
         case 'v':   cfg->verbose = true; break;
-        case 'V':   puts ("nomenclature 0.4.0"); return -2;
+        case 'V':   puts ("nomenclature 0.4.1"); return -2;
         case 'h':   print_help (); return -2;
         default:    return -1;
         }

@@ -525,19 +525,22 @@ show_syntax_check (const char *lang, const char *path)
 {
   if (!lang) return;
   SyntaxResult sr = check_syntax (lang, path);
+  /* Extract just the filename from the path */
+  const char *fname = strrchr (path, '/');
+  fname = fname ? fname + 1 : path;
   if (g_color)
     {
       if (sr.passed)
-        printf (COL_WHITE "Syntax check (%s): " COL_GREEN "✓ PASS" COL_RESET "\n\n", lang);
+        printf (COL_WHITE "Syntax check (%s) {" COL_CYAN "%s" COL_WHITE "}: " COL_GREEN "✓ PASS" COL_RESET "\n\n", lang, fname);
       else
-        printf (COL_WHITE "Syntax check (%s): " COL_RED "✗ FAIL" COL_RESET "\n%s\n\n", lang, sr.message);
+        printf (COL_WHITE "Syntax check (%s) {" COL_CYAN "%s" COL_WHITE "}: " COL_RED "✗ FAIL" COL_RESET "\n%s\n\n", lang, fname, sr.message);
     }
   else
     {
       if (sr.passed)
-        printf ("Syntax check (%s): PASS\n\n", lang);
+        printf ("Syntax check (%s) {%s}: PASS\n\n", lang, fname);
       else
-        printf ("Syntax check (%s): FAIL\n%s\n\n", lang, sr.message);
+        printf ("Syntax check (%s) {%s}: FAIL\n%s\n\n", lang, fname, sr.message);
     }
 }
 
@@ -664,9 +667,9 @@ main (int argc, char **argv)
     {
       printf ("\n");
       if (g_color)
-        printf (COL_GREEN COL_BOLD "You are using nomenclature v0.4.0" COL_RESET "\n");
+        printf (COL_GREEN COL_BOLD "You are using nomenclature v0.4.1" COL_RESET "\n");
       else
-        printf ("You are using nomenclature v0.4.0\n");
+        printf ("You are using nomenclature v0.4.1\n");
       if (cfg.language)
         {
           if (g_color)

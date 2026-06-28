@@ -79,8 +79,8 @@ fi
 # -- Test 5: --version flag ---------------------------------------------------
 section "Test 5: --version flag"
 VER=$("$BIN" --version 2>&1 || true)
-if echo "$VER" | grep -q '0\.4\.0'; then
-  pass "--version reports 0.4.0 (got: $VER)"
+if echo "$VER" | grep -q '0\.4\.1'; then
+  pass "--version reports 0.4.1 (got: $VER)"
 else
   fail "--version unexpected output: $VER"
 fi

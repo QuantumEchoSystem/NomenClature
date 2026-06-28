@@ -90,10 +90,13 @@ do_scan_cb (struct NomenConfig *cfg, const char *dirpath, int *count, int depth,
       if (ent->d_name[0] == '.') continue;
 
       /* Build full path */
-      size_t plen = strlen (dirpath) + strlen (ent->d_name) + 2;
+      size_t dlen = strlen (dirpath);
+      /* Remove trailing slash from dirpath if present */
+      while (dlen > 1 && dirpath[dlen - 1] == '/') dlen--;
+      size_t plen = dlen + 1 + strlen (ent->d_name) + 1;
       char *fullpath = malloc (plen);
       if (!fullpath) { closedir (d); return -1; }
-      snprintf (fullpath, plen, "%s/%s", dirpath, ent->d_name);
+      snprintf (fullpath, plen, "%.*s/%s", (int)dlen, dirpath, ent->d_name);
 
       /* Use lstat to detect symlinks and avoid infinite loops */
       struct stat st;
