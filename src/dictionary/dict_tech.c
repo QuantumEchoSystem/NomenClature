@@ -4,8 +4,8 @@
 static const char *const tech_words[] = {
   "api", "app", "args", "buf", "buffer", "cfg", "config", "db", "env", "err",
   "id", "impl", "info", "init", "json", "len", "msg", "num", "ok", "param",
-  "path", "pkg", "ref", "res", "req", "src", "std", "str", "sys", "txt",
-  "url", "val"
+  "path", "pkg", "ref", "res", "req", "self", "src", "std", "str", "sys",
+  "this", "txt", "url", "val"
 };
 
 bool
