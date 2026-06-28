@@ -309,7 +309,7 @@ large projects.
 
 ## License
 
-Copyright (C) 2026 Quantum EchoSystem <quantumechosystem@etlgr.com>
+Copyright (C) 2026 Quantum EchoSystem <mohsensamadinejad@proton.me>
 
 NomenClature is free software: you can redistribute it and/or modify
 it under the terms of the [GNU Affero General Public License v3](COPYING)
