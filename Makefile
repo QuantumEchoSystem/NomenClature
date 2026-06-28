@@ -91,14 +91,16 @@ $(BIN_DIR) $(LIB_DIR) $(OBJ_DIR) $(TEST_DIR):
 
 $(TEST_BIN): tests/test_unit.c src/analyzer/soundex.c src/utils/safe_string.c \
              src/analyzer/style_check.c src/analyzer/semantic_check.c \
+             src/analyzer/context_check.c \
              src/dictionary/dict_core.c src/dictionary/dict_tech.c \
              src/dictionary/dict_anti.c src/analyzer/phonetic_check.c \
              | $(TEST_DIR)
 	$(CC) $(CFLAGS) -o $@ tests/test_unit.c src/analyzer/soundex.c \
 		src/utils/safe_string.c src/analyzer/style_check.c \
-		src/analyzer/semantic_check.c src/dictionary/dict_core.c \
-		src/dictionary/dict_tech.c src/dictionary/dict_anti.c \
-		src/analyzer/phonetic_check.c lib/tree-sitter/lib/src/lib.c
+		src/analyzer/semantic_check.c src/analyzer/context_check.c \
+		src/dictionary/dict_core.c src/dictionary/dict_tech.c \
+		src/dictionary/dict_anti.c src/analyzer/phonetic_check.c \
+		lib/tree-sitter/lib/src/lib.c
 
 test-unit: $(TEST_BIN)
 	@$(TEST_BIN)

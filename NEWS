@@ -1,5 +1,17 @@
 NomenClature NEWS -- history of user-visible changes.
 
+* Version 0.4.0 (2026-06-28)
+  AGENT-READY RELEASE: Removed --fix flag (agents use diagnostic output).
+  Comprehensive --help with supported languages and examples. Expanded unit
+  test coverage from 3 to 16 tests. GNU-style project layout with build/
+  directory. Context check improvements for billing domain. C and Go fallback
+  analysis added. All 5 languages work without tree-sitter libraries.
+
+* Version 0.3.0 (2026-06-27)
+  THIRD MILESTONE: Multi-language support. JavaScript and PHP fallback
+  analysis, config file support (.nomenclature.toml), JSON output,
+  --no-context flag, and CI pipeline.
+
 * Version 0.2.0 (2026-06-27)
   SECOND MILESTONE: Semantic checker functional. Performs split word tokenization
   on camel/snake/PascalCase and checks them against the three dictionaries.

@@ -1,0 +1,21 @@
+# Normalize line endings for text files
+* text=auto
+
+# Explicitly declare text files
+*.c text
+*.h text
+*.md text
+*.sh text eol=lf
+*.py text
+*.js text
+*.php text
+*.toml text
+*.yml text
+*.yaml text
+
+# Binary files
+*.o binary
+*.so binary
+*.a binary
+*.dylib binary
+*.dll binary

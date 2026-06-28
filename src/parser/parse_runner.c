@@ -94,7 +94,14 @@ run_fallback_scan (const char *src, size_t len, const char *path,
       line_buf[line_len] = '\0';
 
       char ident[128];
-      if (strcmp (lp->name, "javascript") == 0)
+      if (strcmp (lp->name, "python") == 0)
+        {
+          if (extract_identifier_after_keyword (line_buf, "def ", ident, sizeof (ident)))
+            nomen_analyze_identifier (ident, ID_FUNCTION, line_no, path, NULL, lp->name, no_context);
+          if (extract_identifier_after_keyword (line_buf, "class ", ident, sizeof (ident)))
+            nomen_analyze_identifier (ident, ID_CLASS, line_no, path, NULL, lp->name, no_context);
+        }
+      else if (strcmp (lp->name, "javascript") == 0)
         {
           if (extract_identifier_after_keyword (line_buf, "function ", ident, sizeof (ident)))
             nomen_analyze_identifier (ident, ID_FUNCTION, line_no, path, NULL, lp->name, no_context);
@@ -117,6 +124,29 @@ run_fallback_scan (const char *src, size_t len, const char *path,
             nomen_analyze_identifier (ident, ID_CONSTANT, line_no, path, NULL, lp->name, no_context);
           if (extract_variable_identifier (line_buf, ident, sizeof (ident)))
             nomen_analyze_identifier (ident, ID_VARIABLE, line_no, path, NULL, lp->name, no_context);
+        }
+      else if (strcmp (lp->name, "c") == 0)
+        {
+          /* C: look for type + identifier patterns */
+          if (extract_identifier_after_keyword (line_buf, "struct ", ident, sizeof (ident)))
+            nomen_analyze_identifier (ident, ID_CLASS, line_no, path, NULL, lp->name, no_context);
+          if (extract_identifier_after_keyword (line_buf, "enum ", ident, sizeof (ident)))
+            nomen_analyze_identifier (ident, ID_CLASS, line_no, path, NULL, lp->name, no_context);
+          if (extract_identifier_after_keyword (line_buf, "typedef struct ", ident, sizeof (ident)))
+            nomen_analyze_identifier (ident, ID_CLASS, line_no, path, NULL, lp->name, no_context);
+          if (extract_identifier_after_keyword (line_buf, "#define ", ident, sizeof (ident)))
+            nomen_analyze_identifier (ident, ID_CONSTANT, line_no, path, NULL, lp->name, no_context);
+        }
+      else if (strcmp (lp->name, "go") == 0)
+        {
+          if (extract_identifier_after_keyword (line_buf, "func ", ident, sizeof (ident)))
+            nomen_analyze_identifier (ident, ID_FUNCTION, line_no, path, NULL, lp->name, no_context);
+          if (extract_identifier_after_keyword (line_buf, "type ", ident, sizeof (ident)))
+            nomen_analyze_identifier (ident, ID_CLASS, line_no, path, NULL, lp->name, no_context);
+          if (extract_identifier_after_keyword (line_buf, "var ", ident, sizeof (ident)))
+            nomen_analyze_identifier (ident, ID_VARIABLE, line_no, path, NULL, lp->name, no_context);
+          if (extract_identifier_after_keyword (line_buf, "const ", ident, sizeof (ident)))
+            nomen_analyze_identifier (ident, ID_CONSTANT, line_no, path, NULL, lp->name, no_context);
         }
 
       line_no++;
@@ -144,16 +174,12 @@ run_nomen_parser (struct NomenConfig *cfg, const char *path)
   const TSLanguage *lang = nomen_load_parser (lp->lib_name);
   if (!lang)
     {
-      if (strcmp (lp->name, "javascript") == 0 || strcmp (lp->name, "php") == 0)
-        {
-          if (cfg->verbose)
-            printf ("Using fallback parser for: %s (%s)\n", path, lp->name);
-          run_fallback_scan (src, len, path, lp, cfg->no_context);
-          free (src);
-          return 0;
-        }
+      /* All languages can use fallback when tree-sitter library is missing */
+      if (cfg->verbose)
+        printf ("Using fallback parser for: %s (%s)\n", path, lp->name);
+      run_fallback_scan (src, len, path, lp, cfg->no_context);
       free (src);
-      return -1;
+      return 0;
     }
   TSParser *p = ts_parser_new ();
   if (!p)

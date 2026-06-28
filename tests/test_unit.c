@@ -7,6 +7,7 @@
 #include "../src/utils/safe_string.h"
 #include "../src/analyzer/style_check.h"
 #include "../src/analyzer/semantic_check.h"
+#include "../src/analyzer/context_check.h"
 #include "../src/parser/parser.h"
 
 static int tests_run = 0;
@@ -171,6 +172,36 @@ TEST(semantic_tech_names)
   assert(check_identifier_semantics("err") == true);
 }
 
+/* ── Context Check ────────────────────────────────────────────────────────── */
+
+TEST(context_no_context)
+{
+  /* When context is NULL, everything is appropriate */
+  assert(check_context_appropriateness("anything", NULL) == true);
+  assert(check_context_appropriateness("x", NULL) == true);
+}
+
+TEST(context_billing_match)
+{
+  /* Billing terms inside billing scope should pass */
+  assert(check_context_appropriateness("payment_amount", "calculate_invoice") == true);
+  assert(check_context_appropriateness("total_price", "process_billing") == true);
+}
+
+TEST(context_billing_mismatch)
+{
+  /* Non-billing terms inside billing scope should fail */
+  assert(check_context_appropriateness("widget", "calculate_invoice") == false);
+  assert(check_context_appropriateness("sprocket", "calculate_payment") == false);
+}
+
+TEST(context_non_billing_scope)
+{
+  /* Non-billing scope: everything should pass */
+  assert(check_context_appropriateness("anything", "do_something") == true);
+  assert(check_context_appropriateness("x", "main") == true);
+}
+
 /* ── Main ─────────────────────────────────────────────────────────────────── */
 
 int main(void)
@@ -193,6 +224,10 @@ int main(void)
   run_test_semantic_good_names();
   run_test_semantic_bad_names();
   run_test_semantic_tech_names();
+  run_test_context_no_context();
+  run_test_context_billing_match();
+  run_test_context_billing_mismatch();
+  run_test_context_non_billing_scope();
 
   printf("\n%d/%d tests passed\n", tests_passed, tests_run);
   return (tests_run == tests_passed) ? 0 : 1;

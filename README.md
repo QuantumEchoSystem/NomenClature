@@ -1,7 +1,7 @@
 # NomenClature
 
-[![CI](https://github.com/nomenclature/nomenclature/workflows/CI/badge.svg)](https://github.com/nomenclature/nomenclature/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Version](https://img.shields.io/badge/version-0.4.0-blue.svg)](https://github.com/nomenclature/nomenclature/releases)
 
 > Your code works. But does it speak?
 
