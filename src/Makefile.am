@@ -19,6 +19,7 @@ nomenclature_SOURCES = \
 	analyzer/context_check.c \
 	analyzer/soundex.c \
 	analyzer/phonetic_check.c \
+	analyzer/syntax_check.c \
 	suggester/name_generator.c \
 	dictionary/dict_anti.c \
 	dictionary/dict_tech.c \

@@ -25,6 +25,7 @@ SRCS = src/main.c \
        src/analyzer/style_check.c src/analyzer/semantic_check.c \
        src/analyzer/analyzer.c src/analyzer/context_check.c \
        src/analyzer/soundex.c src/analyzer/phonetic_check.c \
+       src/analyzer/syntax_check.c \
        src/suggester/name_generator.c \
        src/dictionary/dict_anti.c src/dictionary/dict_tech.c \
        src/dictionary/dict_core.c
