@@ -1,5 +1,12 @@
 NomenClature NEWS -- history of user-visible changes.
 
+* Version 0.4.1 (2026-06-28)
+  IDENTIFIER MODE: Context-aware identifier role detection. Detects
+  class/function/variable/constant from surrounding context. PHP accepts
+  both camelCase and snake_case. Fixes double-slash in directory paths.
+  Shows filename in syntax check output. Updated documentation for
+  -i/--identifier flag.
+
 * Version 0.4.0 (2026-06-28)
   AGENT-READY RELEASE: Redesigned CLI with -l/-d/-s/--dict flags. Syntax
   checker runs language's own interpreter before analysis. Search mode

@@ -1,4 +1,18 @@
-2026-06-27  AI Coding Assistant  <agent@nomenclature.org>
+2026-06-28  Quantum EchoSystem  <mohsensamadinejad@proton.me>
+
+	* src/main.c: Context-aware identifier role detection for -i mode.
+	* src/main.c: Show filename in syntax check output.
+	* src/main.c: Updated version to 0.4.1.
+	* src/utils/cli.c: Updated version to 0.4.1.
+	* src/utils/dir_scanner.c: Fix double slash in directory paths.
+	* docs/ARCHITECTURE.md: Document context-aware identifier detection.
+	* docs/nomenclature.1: Updated man page for v0.4.1.
+	* README.md: Updated documentation and examples for v0.4.1.
+	* CONTRIBUTING.md: Added test build instructions.
+	* tests/run_tests.sh: Build test_unit before running.
+	* NEWS: Added v0.4.1 entry.
+
+2026-06-27  Quantum EchoSystem  <mohsensamadinejad@proton.me>
 
 	* src/dictionary/dictionary.h: Declared lookup functions.
 	* src/dictionary/dict_anti.c: Implemented anti-pattern list lookup.
@@ -12,7 +26,7 @@
 	* src/parser/parse_runner.c: Delegated identifier analysis to analyzer module.
 	* Makefile: Updated compilation units and targets.
 
-2026-06-27  AI Coding Assistant  <agent@nomenclature.org>
+2026-06-27  Quantum EchoSystem  <mohsensamadinejad@proton.me>
 
 	* src/parser/parser.h: Declared IdentifierType and python id type resolver.
 	* src/parser/parser_dispatcher.c: Implemented dynamic loader.
@@ -30,7 +44,7 @@
 	* Makefile: Updated compiler files and include paths.
 	* src/main.c: Updated entry point to call parse runner.
 
-2026-06-27  AI Coding Assistant  <agent@nomenclature.org>
+2026-06-27  Quantum EchoSystem  <mohsensamadinejad@proton.me>
 
 	* configure.ac: New file.
 	* Makefile.am: New file.
