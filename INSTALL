@@ -1,0 +1,60 @@
+Installation Instructions
+========================
+
+Prerequisites
+-------------
+  - GCC or Clang (C99)
+  - GNU Make
+  - libdl (standard on Linux/macOS)
+
+Quick Build (Makefile)
+----------------------
+The simplest way to build NomenClature:
+
+    make            # Build the binary and shared library
+    make test       # Run the test suite
+    sudo make install  # Install to /usr/local (optional)
+
+All build artifacts are placed under the `build/` directory:
+
+    build/bin/nomenclature              The main binary
+    build/lib/libtree-sitter-python.so  Python parser shared library
+
+Autotools Build (for distribution maintainers)
+----------------------------------------------
+If building from a release tarball that includes `configure`:
+
+    ./configure
+    make
+    make check
+    make install
+
+If building from the Git repository:
+
+    autoreconf --install
+    ./configure
+    make
+    make check
+    make install
+
+Custom Installation Directory
+-----------------------------
+Use the included install script:
+
+    PREFIX=$HOME/.local ./install.sh
+
+Or with autotools:
+
+    ./configure --prefix=/usr
+    make install
+
+Verifying the Installation
+--------------------------
+After installation, verify:
+
+    nomenclature --version
+    nomenclature --help
+
+Reporting Bugs
+--------------
+Report bugs to: bugs@nomenclature.org

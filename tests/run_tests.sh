@@ -5,7 +5,7 @@
 # -- Locate the nomenclature root (parent of tests/) --------------------------
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$SCRIPT_DIR/.."          # always points to nomenclature/
-BIN="$ROOT/nomenclature"
+BIN="$ROOT/build/bin/nomenclature"
 FIX="$SCRIPT_DIR/fixtures"
 
 PASS=0
@@ -32,7 +32,7 @@ if [ ! -x "$BIN" ]; then
   exit 1
 fi
 
-if [ ! -f "$ROOT/libtree-sitter-python.so" ]; then
+if [ ! -f "$ROOT/build/lib/libtree-sitter-python.so" ]; then
   fail "libtree-sitter-python.so not built"
 else
   pass "libtree-sitter-python.so present"
@@ -136,7 +136,7 @@ fi
 
 # -- Test 10: unit tests -------------------------------------------------------
 section "Test 10: unit tests"
-if "$ROOT/tests/test_unit"; then
+if "$ROOT/build/tests/test_unit"; then
   pass "test_unit: all unit tests passed"
 else
   fail "test_unit: unit tests failed"

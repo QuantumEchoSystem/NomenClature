@@ -1,23 +1,16 @@
-# Build artifacts
+# Build artifacts — all output lives under build/
+build/
 *.o
 *.so
 *.a
 *.dylib
 *.dll
+
+# Legacy build outputs (safety net)
 nomenclature
 libtree-sitter.o
 libtree-sitter-*.so
-
-# Editor and agent caches
-.agent-cache/
-.claude/
-.qodo/
-
-# Temporary files
-*~
-*.bak
-*.tmp
-*.log
+tests/test_unit
 
 # Autotools
 /autom4te.cache
@@ -39,19 +32,28 @@ libtree-sitter-*.so
 .dirstamp
 Makefile.in
 
-# IDE
+# Editor and IDE
 .vscode/
 .idea/
 *.swp
 *.swo
+*~
 .DS_Store
 
-# Test outputs
-tests/tmp/
-tests/test_unit
+# Agent caches
+.agent-cache/
+.claude/
+.qodo/
+
+# Temporary files
+*.bak
+*.tmp
 
 # Coverage
 *.gcda
 *.gcno
 *.gcov
 coverage/
+
+# Logs (but keep ChangeLog)
+*.log

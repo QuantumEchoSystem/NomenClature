@@ -1,5 +1,5 @@
 SUBDIRS = src tests
-dist_doc_DATA = README.md LICENSE CONTRIBUTING.md
+dist_doc_DATA = README.md COPYING CONTRIBUTING.md AUTHORS INSTALL
 EXTRA_DIST = .nomenclature.toml tests/fixtures
 
 install-data-hook:
