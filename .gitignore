@@ -1,0 +1,57 @@
+# Build artifacts
+*.o
+*.so
+*.a
+*.dylib
+*.dll
+nomenclature
+libtree-sitter.o
+libtree-sitter-*.so
+
+# Editor and agent caches
+.agent-cache/
+.claude/
+.qodo/
+
+# Temporary files
+*~
+*.bak
+*.tmp
+*.log
+
+# Autotools
+/autom4te.cache
+/aclocal.m4
+/compile
+/configure
+/depcomp
+/install-sh
+/missing
+/config.h
+/config.h.in
+/config.log
+/config.status
+/stamp-h1
+.deps/
+.libs/
+*.la
+*.lo
+.dirstamp
+Makefile.in
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Test outputs
+tests/tmp/
+tests/test_unit
+
+# Coverage
+*.gcda
+*.gcno
+*.gcov
+coverage/
