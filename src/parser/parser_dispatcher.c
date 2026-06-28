@@ -12,7 +12,7 @@ nomen_load_parser (const char *lang_name)
     return NULL;
   if (safe_sprintf (sym_name, sizeof (sym_name), "tree_sitter_%s", lang_name) < 0)
     return NULL;
-  void *handle = dlopen (lib_path, RTLD_NOW);
+  void *handle = dlopen (lib_path, RTLD_NOW | RTLD_NODELETE);
   if (!handle)
     return NULL;
   typedef const TSLanguage *(*LangFunc) (void);
@@ -23,5 +23,7 @@ nomen_load_parser (const char *lang_name)
       dlclose (handle);
       return NULL;
     }
-  return func ();
+  const TSLanguage *lang = func ();
+  dlclose (handle);
+  return lang;
 }

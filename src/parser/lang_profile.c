@@ -3,42 +3,6 @@
 #include <ctype.h>
 #include <stdbool.h>
 
-/* ── helpers ────────────────────────────────────────────────────────────── */
-
-static bool
-is_snake_case (const char *s)
-{
-  if (!s || !s[0]) return false;
-  for (int i = 0; s[i]; i++)
-    if (isupper ((unsigned char)s[i])) return false;
-  return true;
-}
-
-static bool
-is_upper_snake (const char *s)
-{
-  if (!s || !s[0]) return false;
-  for (int i = 0; s[i]; i++)
-    if (islower ((unsigned char)s[i])) return false;
-  return true;
-}
-
-static bool
-is_camel_case (const char *s)  /* lowerCamelCase */
-{
-  if (!s || !s[0]) return false;
-  if (!islower ((unsigned char)s[0])) return false;
-  return strchr (s, '_') == NULL;
-}
-
-static bool
-is_pascal_case (const char *s)  /* UpperCamelCase */
-{
-  if (!s || !s[0]) return false;
-  if (!isupper ((unsigned char)s[0])) return false;
-  return strchr (s, '_') == NULL;
-}
-
 /* ── Python ─────────────────────────────────────────────────────────────── */
 
 static enum IdentifierType
@@ -55,17 +19,6 @@ python_classify (TSNode node, const char *src, const LangProfile *lp)
   for (uint32_t i = s; i < e; i++)
     if (src[i] >= 'a' && src[i] <= 'z') return ID_VARIABLE;
   return ID_CONSTANT;
-}
-
-static bool
-python_style (const char *name, enum IdentifierType type)
-{
-  switch (type)
-    {
-    case ID_CLASS:    return is_pascal_case (name);
-    case ID_CONSTANT: return is_upper_snake (name);
-    default:          return is_snake_case (name);
-    }
 }
 
 /* ── C ──────────────────────────────────────────────────────────────────── */
@@ -90,17 +43,6 @@ c_classify (TSNode node, const char *src, const LangProfile *lp)
   return ID_CONSTANT;
 }
 
-static bool
-c_style (const char *name, enum IdentifierType type)
-{
-  /* C convention: snake_case everything; UPPER_SNAKE for constants/macros */
-  switch (type)
-    {
-    case ID_CONSTANT: return is_upper_snake (name);
-    default:          return is_snake_case (name);
-    }
-}
-
 /* ── JavaScript / TypeScript ────────────────────────────────────────────── */
 
 static enum IdentifierType
@@ -116,18 +58,6 @@ js_classify (TSNode node, const char *src, const LangProfile *lp)
   if (strcmp (pt, "class_declaration")        == 0 ||
       strcmp (pt, "class")                    == 0) return ID_CLASS;
   return ID_VARIABLE;
-}
-
-static bool
-js_style (const char *name, enum IdentifierType type)
-{
-  /* JS: lowerCamelCase for functions/variables, PascalCase for classes */
-  switch (type)
-    {
-    case ID_CLASS:    return is_pascal_case (name);
-    case ID_CONSTANT: return is_upper_snake (name);
-    default:          return is_camel_case (name);
-    }
 }
 
 /* ── PHP ─────────────────────────────────────────────────────────────── */
@@ -147,17 +77,6 @@ php_classify (TSNode node, const char *src, const LangProfile *lp)
   return ID_VARIABLE;
 }
 
-static bool
-php_style (const char *name, enum IdentifierType type)
-{
-  switch (type)
-    {
-    case ID_CLASS:    return is_pascal_case (name);
-    case ID_CONSTANT: return is_upper_snake (name);
-    default:          return is_snake_case (name) || is_camel_case (name);
-    }
-}
-
 /* ── Go ─────────────────────────────────────────────────────────────────── */
 
 static enum IdentifierType
@@ -174,42 +93,33 @@ go_classify (TSNode node, const char *src, const LangProfile *lp)
   return ID_VARIABLE;
 }
 
-static bool
-go_style (const char *name, enum IdentifierType type)
-{
-  /* Go: mixedCaps (camelCase) for unexported, PascalCase for exported.
-     We accept both; only flag pure snake_case as wrong. */
-  (void)type;
-  return strchr (name, '_') == NULL; /* no underscores in Go identifiers */
-}
-
 /* ── Registry ───────────────────────────────────────────────────────────── */
 
 static const LangProfile profiles[] = {
   {
     "python", "python",
     "identifier", "function_definition", "class_definition", NULL,
-    python_classify, python_style
+    python_classify
   },
   {
     "c", "c",
     "identifier", "function_definition", "struct_specifier", "preproc_def",
-    c_classify, c_style
+    c_classify
   },
   {
     "javascript", "javascript",
     "identifier", "function_declaration", "class_declaration", NULL,
-    js_classify, js_style
+    js_classify
   },
   {
     "php", "php",
     "identifier", "function_definition", "class_declaration", "const_declaration",
-    php_classify, php_style
+    php_classify
   },
   {
     "go", "go",
     "identifier", "function_declaration", "type_declaration", NULL,
-    go_classify, go_style
+    go_classify
   },
 };
 static const int N_PROFILES = (int)(sizeof (profiles) / sizeof (profiles[0]));

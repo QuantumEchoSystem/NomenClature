@@ -19,8 +19,14 @@ read_entire_file (const char *path, size_t *out_sz)
       fclose (f);
       return NULL;
     }
+  /* Guard against integer overflow in sz+1 and unreasonably large files */
+  if ((size_t)sz > (size_t)-2)
+    {
+      fclose (f);
+      return NULL;
+    }
   rewind (f);
-  char *buf = malloc (sz + 1);
+  char *buf = malloc ((size_t)sz + 1);
   if (!buf)
     {
       fclose (f);

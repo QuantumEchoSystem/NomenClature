@@ -49,7 +49,7 @@ walk_ast (TSNode node, const char *src, const char *ctx,
           enum IdentifierType id_type =
             lp && lp->classify ? lp->classify (node, src, lp)
                                : ID_VARIABLE;
-          cb (name, id_type, s, e, pt.row + 1, ctx, data);
+          cb (name, id_type, s, e, pt.row + 1, new_ctx, data);
           free (name);
         }
     }

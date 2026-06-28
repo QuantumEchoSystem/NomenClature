@@ -14,6 +14,7 @@ typedef struct
 {
   const char *path;
   const char *lang;
+  bool no_context;
 } CbData;
 
 static void
@@ -22,7 +23,7 @@ cb (const char *n, enum IdentifierType t, uint32_t s, uint32_t e, uint32_t ln,
 {
   (void)s; (void)e;
   const CbData *cbd = (const CbData *)d;
-  nomen_analyze_identifier (n, t, ln, cbd->path, ctx, cbd->lang);
+  nomen_analyze_identifier (n, t, ln, cbd->path, ctx, cbd->lang, cbd->no_context);
 }
 
 static bool
@@ -76,7 +77,7 @@ extract_variable_identifier (const char *line, char *buf, size_t buf_size)
 
 static void
 run_fallback_scan (const char *src, size_t len, const char *path,
-                   const LangProfile *lp)
+                   const LangProfile *lp, bool no_context)
 {
   const char *cursor = src;
   const char *end = src + len;
@@ -96,26 +97,26 @@ run_fallback_scan (const char *src, size_t len, const char *path,
       if (strcmp (lp->name, "javascript") == 0)
         {
           if (extract_identifier_after_keyword (line_buf, "function ", ident, sizeof (ident)))
-            nomen_analyze_identifier (ident, ID_FUNCTION, line_no, path, NULL, lp->name);
+            nomen_analyze_identifier (ident, ID_FUNCTION, line_no, path, NULL, lp->name, no_context);
           if (extract_identifier_after_keyword (line_buf, "class ", ident, sizeof (ident)))
-            nomen_analyze_identifier (ident, ID_CLASS, line_no, path, NULL, lp->name);
+            nomen_analyze_identifier (ident, ID_CLASS, line_no, path, NULL, lp->name, no_context);
           if (extract_identifier_after_keyword (line_buf, "const ", ident, sizeof (ident)))
-            nomen_analyze_identifier (ident, ID_VARIABLE, line_no, path, NULL, lp->name);
+            nomen_analyze_identifier (ident, ID_VARIABLE, line_no, path, NULL, lp->name, no_context);
           if (extract_identifier_after_keyword (line_buf, "let ", ident, sizeof (ident)))
-            nomen_analyze_identifier (ident, ID_VARIABLE, line_no, path, NULL, lp->name);
+            nomen_analyze_identifier (ident, ID_VARIABLE, line_no, path, NULL, lp->name, no_context);
           if (extract_identifier_after_keyword (line_buf, "var ", ident, sizeof (ident)))
-            nomen_analyze_identifier (ident, ID_VARIABLE, line_no, path, NULL, lp->name);
+            nomen_analyze_identifier (ident, ID_VARIABLE, line_no, path, NULL, lp->name, no_context);
         }
       else if (strcmp (lp->name, "php") == 0)
         {
           if (extract_identifier_after_keyword (line_buf, "function ", ident, sizeof (ident)))
-            nomen_analyze_identifier (ident, ID_FUNCTION, line_no, path, NULL, lp->name);
+            nomen_analyze_identifier (ident, ID_FUNCTION, line_no, path, NULL, lp->name, no_context);
           if (extract_identifier_after_keyword (line_buf, "class ", ident, sizeof (ident)))
-            nomen_analyze_identifier (ident, ID_CLASS, line_no, path, NULL, lp->name);
+            nomen_analyze_identifier (ident, ID_CLASS, line_no, path, NULL, lp->name, no_context);
           if (extract_identifier_after_keyword (line_buf, "const ", ident, sizeof (ident)))
-            nomen_analyze_identifier (ident, ID_CONSTANT, line_no, path, NULL, lp->name);
+            nomen_analyze_identifier (ident, ID_CONSTANT, line_no, path, NULL, lp->name, no_context);
           if (extract_variable_identifier (line_buf, ident, sizeof (ident)))
-            nomen_analyze_identifier (ident, ID_VARIABLE, line_no, path, NULL, lp->name);
+            nomen_analyze_identifier (ident, ID_VARIABLE, line_no, path, NULL, lp->name, no_context);
         }
 
       line_no++;
@@ -147,7 +148,7 @@ run_nomen_parser (struct NomenConfig *cfg, const char *path)
         {
           if (cfg->verbose)
             printf ("Using fallback parser for: %s (%s)\n", path, lp->name);
-          run_fallback_scan (src, len, path, lp);
+          run_fallback_scan (src, len, path, lp, cfg->no_context);
           free (src);
           return 0;
         }
@@ -155,12 +156,23 @@ run_nomen_parser (struct NomenConfig *cfg, const char *path)
       return -1;
     }
   TSParser *p = ts_parser_new ();
+  if (!p)
+    {
+      free (src);
+      return -1;
+    }
   ts_parser_set_language (p, lang);
   TSTree *tree = ts_parser_parse_string (p, NULL, src, len);
+  if (!tree)
+    {
+      ts_parser_delete (p);
+      free (src);
+      return -1;
+    }
   TSNode root = ts_tree_root_node (tree);
   if (cfg->verbose)
     printf ("Parsing AST for: %s (%s)\n", path, lp->name);
-  CbData cbd = { .path = path, .lang = lp->name };
+  CbData cbd = { .path = path, .lang = lp->name, .no_context = cfg->no_context };
   walk_ast (root, src, NULL, lp, cb, (void *)&cbd);
   ts_tree_delete (tree);
   ts_parser_delete (p);

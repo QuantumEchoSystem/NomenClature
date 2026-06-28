@@ -1,60 +1,9 @@
 #ifndef NOMEN_DICT_CORE_DATA_H
 #define NOMEN_DICT_CORE_DATA_H
-static const char *const core_words[] = {
-  "a", "about", "above", "act", "add", "after", "again", "air", "all", "almost",
-  "along", "also", "always", "an", "and", "animal", "another", "answer", "any", "api",
-  "apple", "are", "around", "as", "ask", "at", "away", "back", "be", "beauty",
-  "because", "been", "before", "began", "begin", "behind", "being", "below", "between", "big",
-  "bird", "black", "blue", "body", "book", "both", "boy", "build", "builder", "busy",
-  "but", "by", "calculate", "calculator", "call", "came", "can", "car", "carry", "change",
-  "check", "class", "clear", "close", "code", "color", "come", "common", "constant", "correct",
-  "could", "country", "cut", "day", "did", "different", "do", "does", "done", "door",
-  "down", "draw", "during", "each", "early", "earth", "east", "easy", "eat", "end",
-  "english", "enough", "even", "ever", "every", "example", "eye", "face", "factor", "fall",
-  "family", "far", "farm", "fast", "father", "feel", "feet", "few", "field", "find",
-  "first", "fish", "five", "fix", "flag", "fly", "follow", "food", "for", "form",
-  "found", "four", "friend", "from", "front", "full", "function", "game", "gave", "get",
-  "girl", "give", "go", "gold", "good", "got", "great", "green", "ground", "group",
-  "grow", "had", "half", "hand", "happen", "happy", "hard", "has", "have", "he",
-  "head", "hear", "heard", "heavy", "help", "her", "here", "high", "him", "his",
-  "home", "hope", "horse", "hot", "hour", "house", "how", "hundred", "i", "idea",
-  "if", "in", "instead", "into", "invoice", "is", "it", "its", "just", "keep",
-  "kind", "know", "land", "large", "last", "late", "later", "laugh", "learn", "leave",
-  "left", "less", "letter", "life", "light", "like", "limit", "line", "list", "little",
-  "live", "long", "look", "love", "low", "main", "make", "man", "many", "map",
-  "match", "matter", "max", "may", "me", "mean", "meaning", "measure", "men", "might",
-  "mile", "mind", "mine", "miss", "more", "morning", "most", "mother", "mountain", "move",
-  "much", "must", "my", "name", "near", "need", "never", "new", "next", "night",
-  "no", "noise", "north", "not", "nothing", "notice", "now", "number", "of", "off",
-  "often", "oh", "old", "on", "once", "one", "only", "open", "or", "order",
-  "other", "our", "out", "over", "own", "page", "paper", "part", "pass", "pattern",
-  "people", "person", "phonetic", "picture", "piece", "place", "plain", "plan", "plant", "play",
-  "point", "port", "pose", "position", "possible", "power", "preset", "price", "problem", "process",
-  "produce", "product", "program", "prompt", "protect", "prototype", "prove", "provide", "pull", "push",
-  "put", "qty", "qualify", "quality", "question", "quick", "quiet", "quite", "ran", "read",
-  "ready", "real", "reason", "receive", "record", "red", "relation", "release", "remember", "remove",
-  "rename", "report", "request", "require", "resolver", "respect", "result", "return", "right", "river",
-  "road", "rock", "room", "round", "rule", "run", "sad", "safe", "said", "same",
-  "sang", "saw", "say", "school", "science", "score", "sea", "search", "second", "secure",
-  "see", "seem", "seen", "self", "semantic", "sentence", "set", "several", "shall", "she",
-  "ship", "short", "should", "show", "side", "sign", "simple", "since", "sing", "single",
-  "sister", "sit", "six", "size", "skeleton", "sleep", "slow", "small", "snow", "so",
-  "some", "something", "song", "soon", "sound", "soundex", "source", "south", "space", "speak",
-  "special", "spell", "split", "stable", "stage", "standard", "star", "start", "state", "stay",
-  "step", "still", "stood", "stop", "store", "story", "straight", "street", "strict", "strong",
-  "stub", "style", "subsystem", "such", "suggest", "suggester", "suit", "sum", "summer", "sun",
-  "support", "sure", "surface", "syntax", "system", "table", "tag", "take", "talk", "tall",
-  "team", "technical", "tell", "ten", "term", "test", "than", "thank", "that", "the",
-  "their", "them", "then", "there", "these", "they", "thing", "think", "third", "this",
-  "those", "though", "thought", "three", "through", "time", "to", "together", "told", "too",
-  "took", "top", "total", "toward", "town", "toy", "track", "traversal", "tree", "true",
-  "try", "turn", "two", "type", "typo", "under", "understand", "unit", "until", "up",
-  "upon", "us", "use", "user", "usr", "utility", "validation", "value", "variable", "verbose",
-  "version", "very", "view", "violation", "voice", "walk", "want", "warm", "warning", "was",
-  "wash", "watch", "water", "way", "we", "weather", "well", "went", "were", "west",
-  "what", "wheel", "when", "where", "which", "while", "white", "who", "whole", "why",
-  "wide", "wild", "will", "wind", "window", "winter", "with", "without", "woman", "wood",
-  "word", "work", "world", "would", "write", "wrong", "year", "yellow", "yes", "yet",
-  "you", "young", "your"
-};
+
+/* Core English words for semantic checking.
+   Defined in dict_core.c -- this header only declares the extern reference. */
+extern const char *const core_words[];
+extern const int core_words_count;
+
 #endif

@@ -6,8 +6,9 @@ static char
 get_digit (char c)
 {
   static const char map[] = "01230120022455012623010202";
-  c = tolower (c);
-  return (c >= 'a' && c <= 'z') ? map[c - 'a'] : '0';
+  unsigned char uc = (unsigned char)c;
+  uc = tolower (uc);
+  return (uc >= 'a' && uc <= 'z') ? map[uc - 'a'] : '0';
 }
 
 void
@@ -18,7 +19,7 @@ soundex (const char *src, char *dest)
       strcpy (dest, "0000");
       return;
     }
-  dest[0] = toupper (src[0]);
+  dest[0] = toupper ((unsigned char)src[0]);
   int idx = 1;
   char last = get_digit (src[0]);
   for (int i = 1; src[i] && idx < 4; i++)
@@ -29,7 +30,7 @@ soundex (const char *src, char *dest)
           if (d != last) dest[idx++] = d;
           last = d;
         }
-      else if (tolower (src[i]) != 'h' && tolower (src[i]) != 'w')
+      else if (tolower ((unsigned char)src[i]) != 'h' && tolower ((unsigned char)src[i]) != 'w')
         last = '0';
     }
   while (idx < 4) dest[idx++] = '0';

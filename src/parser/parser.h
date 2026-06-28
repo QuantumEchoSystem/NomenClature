@@ -12,6 +12,5 @@ enum IdentifierType {
 };
 
 const TSLanguage *nomen_load_parser (const char *lang_name);
-enum IdentifierType nomen_python_id_type (TSNode node, const char *src);
 
 #endif

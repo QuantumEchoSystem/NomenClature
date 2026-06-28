@@ -21,24 +21,31 @@ apply_key_value (struct NomenConfig *cfg, const char *key, const char *val)
 {
   if (strcmp (key, "language") == 0)
     {
+      /* Free previous value if set */
+      if (cfg->language)
+        free (cfg->language);
+      
       /* Strip surrounding double-quotes if present */
       if (val[0] == '"')
         {
           size_t vl = strlen (val);
-          /* intentionally leaks; lives for the duration of the program */
           cfg->language = strndup (val + 1, vl > 2 ? vl - 2 : 0);
         }
       else
-        cfg->language = strdup (val);  /* same lifetime reasoning */
+        cfg->language = strdup (val);
+      if (!cfg->language)
+        fprintf (stderr, "Warning: failed to allocate language string\n");
     }
-  else if (strcmp (key, "strict") == 0 && strcmp (val, "true") == 0)
-    cfg->strict = true;
-  else if (strcmp (key, "no-context") == 0 && strcmp (val, "true") == 0)
-    cfg->no_context = true;
-  else if (strcmp (key, "json") == 0 && strcmp (val, "true") == 0)
-    cfg->json = true;
-  else if (strcmp (key, "verbose") == 0 && strcmp (val, "true") == 0)
-    cfg->verbose = true;
+  else if (strcmp (key, "strict") == 0)
+    cfg->strict = (strcmp (val, "true") == 0);
+  else if (strcmp (key, "no-context") == 0)
+    cfg->no_context = (strcmp (val, "true") == 0);
+  else if (strcmp (key, "json") == 0)
+    cfg->json = (strcmp (val, "true") == 0);
+  else if (strcmp (key, "verbose") == 0)
+    cfg->verbose = (strcmp (val, "true") == 0);
+  else if (strcmp (key, "fix") == 0)
+    cfg->fix = (strcmp (val, "true") == 0);
 }
 
 /* Try to open and parse CONFIG_NAME in 'dir'.  Returns 1 on success,
@@ -55,7 +62,7 @@ try_load (struct NomenConfig *cfg, const char *dir)
   free (path);
   if (!f) return 0;
 
-  char line[256];
+  char line[4096];
   bool in_section = false;
 
   while (fgets (line, sizeof (line), f))
@@ -65,7 +72,7 @@ try_load (struct NomenConfig *cfg, const char *dir)
 
       if (line[0] == '[')
         {
-          in_section = (strncmp (line, "[nomenclature]", 14) == 0);
+          in_section = (strcmp (line, "[nomenclature]") == 0);
           continue;
         }
       if (!in_section) continue;

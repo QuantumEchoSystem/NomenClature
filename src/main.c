@@ -9,18 +9,34 @@
 int
 main (int argc, char **argv)
 {
-  struct NomenConfig cfg = {NULL, false, false, false, false, false};
+  struct NomenConfig cfg = {
+    .language    = NULL,
+    .fix         = false,
+    .json        = false,
+    .strict      = false,
+    .no_context  = false,
+    .verbose     = false
+  };
 
   /* Load config file first so CLI flags can override it */
   load_config_file (&cfg, ".");
 
   int arg_idx = parse_arguments (&cfg, argc, argv);
+  if (arg_idx == -2)
+    {
+      nomen_config_cleanup (&cfg);
+      return 0;
+    }
   if (arg_idx < 0 || arg_idx >= argc)
     {
       fprintf (stderr, "Error: No input files or directories specified.\n");
       fprintf (stderr, "Usage: nomenclature [OPTIONS] FILE|DIR...\n");
+      nomen_config_cleanup (&cfg);
       return 1;
     }
+
+  if (cfg.fix)
+    fprintf (stderr, "Warning: --fix is not yet implemented; running in check-only mode.\n");
 
   /* false = don't force color (auto-detects tty) */
   reporter_init (cfg.json, false);
@@ -65,8 +81,10 @@ main (int argc, char **argv)
 
   reporter_finish ();
 
-  if (reporter_warning_count () > 0)
+  if (cfg.strict && reporter_warning_count () > 0)
     exit_code = 1;
+
+  nomen_config_cleanup (&cfg);
 
   return exit_code;
 }

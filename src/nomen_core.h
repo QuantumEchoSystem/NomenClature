@@ -5,12 +5,15 @@
 
 /* Global configuration structure for NomenClature */
 struct NomenConfig {
-  const char *language;
+  char *language;
   bool fix;
   bool json;
   bool strict;
   bool no_context;
   bool verbose;
 };
+
+/* Cleanup function for configuration */
+void nomen_config_cleanup(struct NomenConfig *cfg);
 
 #endif

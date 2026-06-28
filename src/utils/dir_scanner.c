@@ -6,8 +6,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#define MAX_DEPTH 64
+
 static const char *supported_exts[] = {
-  ".py", ".c", ".h", ".js", ".ts", ".go", NULL
+  ".py", ".c", ".h", ".js", ".ts", ".go", ".php", NULL
 };
 
 static int
@@ -34,8 +36,14 @@ path_type (const char *path)
 }
 
 static int
-do_scan (struct NomenConfig *cfg, const char *dirpath, int *count)
+do_scan (struct NomenConfig *cfg, const char *dirpath, int *count, int depth)
 {
+  if (depth >= MAX_DEPTH)
+    {
+      fprintf (stderr, "Warning: max directory depth reached at %s\n", dirpath);
+      return 0;
+    }
+
   DIR *d = opendir (dirpath);
   if (!d) { perror (dirpath); return -1; }
 
@@ -51,20 +59,36 @@ do_scan (struct NomenConfig *cfg, const char *dirpath, int *count)
       if (!fullpath) { closedir (d); return -1; }
       snprintf (fullpath, plen, "%s/%s", dirpath, ent->d_name);
 
-      int pt = path_type (fullpath);
-      if (pt == 0)
+      /* Use lstat to detect symlinks and avoid infinite loops */
+      struct stat st;
+      if (lstat (fullpath, &st) != 0)
+        {
+          free (fullpath);
+          continue;
+        }
+
+      if (S_ISLNK (st.st_mode))
+        {
+          /* Skip symbolic links entirely to prevent cycles */
+          free (fullpath);
+          continue;
+        }
+
+      if (S_ISDIR (st.st_mode))
         {
           /* Recurse into subdirectory */
-          if (do_scan (cfg, fullpath, count) < 0)
+          if (do_scan (cfg, fullpath, count, depth + 1) < 0)
             {
               free (fullpath);
               closedir (d);
               return -1;
             }
         }
-      else if (pt == 1 && has_supported_ext (ent->d_name))
+      else if (S_ISREG (st.st_mode) && has_supported_ext (ent->d_name))
         {
-          if (run_nomen_parser (cfg, fullpath) == 0)
+          if (run_nomen_parser (cfg, fullpath) != 0)
+            fprintf (stderr, "Warning: failed to parse %s\n", fullpath);
+          else
             (*count)++;
         }
       free (fullpath);
@@ -77,6 +101,6 @@ int
 scan_directory (struct NomenConfig *cfg, const char *dirpath)
 {
   int count = 0;
-  if (do_scan (cfg, dirpath, &count) < 0) return -1;
+  if (do_scan (cfg, dirpath, &count, 0) < 0) return -1;
   return count;
 }

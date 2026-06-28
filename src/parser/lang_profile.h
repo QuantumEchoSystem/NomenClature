@@ -16,8 +16,6 @@ typedef struct LangProfile
   /* id-type classifier (language-specific) */
   enum IdentifierType (*classify) (TSNode node, const char *src,
                                    const struct LangProfile *lp);
-  /* style checker (language-specific rules) */
-  bool (*check_style) (const char *name, enum IdentifierType type);
 } LangProfile;
 
 /* Look up the profile for a language name (case-insensitive).

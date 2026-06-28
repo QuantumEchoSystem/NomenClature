@@ -2,6 +2,7 @@
 #include <getopt.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 int
 parse_arguments (struct NomenConfig *cfg, int argc, char **argv)
@@ -22,14 +23,23 @@ parse_arguments (struct NomenConfig *cfg, int argc, char **argv)
     {
       switch (opt)
         {
-        case 'l': cfg->language = optarg; break;
+        case 'l':
+          if (cfg->language)
+            free (cfg->language);
+          cfg->language = strdup (optarg);
+          if (!cfg->language)
+            {
+              fprintf (stderr, "Error: failed to allocate language string\n");
+              return -1;
+            }
+          break;
         case 'f': cfg->fix = true; break;
         case 'j': cfg->json = true; break;
         case 's': cfg->strict = true; break;
         case 'n': cfg->no_context = true; break;
         case 'v': cfg->verbose = true; break;
-        case 'V': printf ("nomenclature 0.3.0\n"); exit (0);
-        case 'h': printf ("Usage: nomenclature [OPTIONS] FILE...\n"); exit (0);
+        case 'V': printf ("nomenclature 0.3.0\n"); return -2;
+        case 'h': printf ("Usage: nomenclature [OPTIONS] FILE...\n"); return -2;
         default: return -1;
         }
     }

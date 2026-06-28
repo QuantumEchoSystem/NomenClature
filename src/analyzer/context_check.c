@@ -5,7 +5,7 @@
 
 static bool is_bill (const char *w) {
   static const char *const b[] = { "amount", "billing", "calculate", "calculator", "invoice", "limit", "payment", "price", "qty", "tax", "total" };
-  for (size_t i = 0; i < 11; i++) if (strcmp (b[i], w) == 0) return true;
+  for (size_t i = 0; i < sizeof(b) / sizeof(b[0]); i++) if (strcmp (b[i], w) == 0) return true;
   return false;
 }
 
@@ -30,7 +30,7 @@ scan_words (const char *name, bool check_billing)
           start = trans ? i : (i + 1);
         }
     }
-  return !check_billing;
+  return check_billing;
 }
 
 bool

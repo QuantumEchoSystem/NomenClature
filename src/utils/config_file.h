@@ -3,9 +3,14 @@
 
 #include "../nomen_core.h"
 
-/* Search for .nomenclature.toml starting from 'start_dir', walking up to /.
-   Apply found settings to cfg.  Returns 1 if a config file was found and
-   applied, 0 if not found. */
+/**
+ * Load configuration from .nomenclature.toml file.
+ * Searches up the directory tree from start_dir.
+ * 
+ * @param cfg Configuration structure to populate
+ * @param start_dir Starting directory for search
+ * @return 1 if config file found and loaded, 0 otherwise
+ */
 int load_config_file (struct NomenConfig *cfg, const char *start_dir);
 
 #endif

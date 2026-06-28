@@ -4,15 +4,108 @@ on:
   push:
     branches: [master, main]
   pull_request:
+  workflow_dispatch:
 
 jobs:
   build-and-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        compiler: [gcc, clang]
+        exclude:
+          - os: macos-latest
+            compiler: gcc
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install dependencies (Ubuntu)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential autoconf automake
+
+      - name: Install dependencies (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          brew install autoconf automake
+
+      - name: Set compiler
+        run: |
+          echo "CC=${{ matrix.compiler }}" >> $GITHUB_ENV
+
+      - name: Build with Make
+        run: |
+          make clean || true
+          make -j$(nproc 2>/dev/null || sysctl -n hw.ncpu)
+
+      - name: Run tests
+        run: make test
+
+      - name: Check for memory leaks (Linux only)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y valgrind
+          valgrind --leak-check=full --error-exitcode=1 \
+            ./nomenclature tests/fixtures/good_python.py
+
+  static-analysis:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
-      - name: Build and test
+      - name: Install tools
         run: |
-          make test
+          sudo apt-get update
+          sudo apt-get install -y cppcheck clang-tidy
+
+      - name: Run cppcheck
+        run: |
+          cppcheck --enable=all --error-exitcode=1 \
+            --suppress=missingIncludeSystem \
+            --suppress=unusedFunction \
+            src/
+
+      - name: Build for analysis
+        run: make clean && make
+
+      - name: Run clang-tidy
+        run: |
+          find src -name '*.c' | xargs clang-tidy \
+            -p . \
+            --checks='-*,bugprone-*,clang-analyzer-*,performance-*,readability-*' \
+            --warnings-as-errors='' \
+            2>&1 | head -100 || true
+
+  autotools-build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install autotools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y autoconf automake libtool
+
+      - name: Generate configure script
+        run: autoreconf --install
+
+      - name: Configure
+        run: ./configure
+
+      - name: Build with autotools
+        run: make

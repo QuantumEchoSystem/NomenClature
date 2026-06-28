@@ -24,7 +24,7 @@ section() { echo -e "\n${BOLD}${CYAN}==> $1${RESET}"; }
 
 # -- Build --------------------------------------------------------------------
 section "Building nomenclature..."
-make -C "$ROOT" -j"$(nproc)" 2>&1 | tail -3
+make -C "$ROOT" -j"$(nproc 2>/dev/null || echo 2)" 2>&1 | tail -5
 echo
 
 if [ ! -x "$BIN" ]; then
@@ -32,40 +32,46 @@ if [ ! -x "$BIN" ]; then
   exit 1
 fi
 
-# -- Test 1: good file — should not crash (exit 0 or 1 both ok) ---------------
-section "Test 1: good_python.py (no crash)"
-if "$BIN" "$FIX/good_python.py" >/dev/null 2>&1; then
-  pass "good_python.py: ran cleanly (exit 0)"
+if [ ! -f "$ROOT/libtree-sitter-python.so" ]; then
+  fail "libtree-sitter-python.so not built"
 else
-  # Exit 1 is acceptable (warnings), as long as it didn't segfault etc.
-  CODE=$?
-  if [ $CODE -le 1 ]; then
-    pass "good_python.py: ran without crash (exit $CODE)"
-  else
-    fail "good_python.py: unexpected exit code $CODE"
-  fi
+  pass "libtree-sitter-python.so present"
 fi
 
-# -- Test 2: bad file — must produce warnings (exit 1) ------------------------
-section "Test 2: bad_python.py (should have warnings → exit 1)"
-"$BIN" "$FIX/bad_python.py" >/dev/null 2>&1 && \
-  fail "bad_python.py: expected warnings but got exit 0" || \
-  pass "bad_python.py: exit 1 as expected (warnings found)"
-
-# -- Test 3: directory scanning -----------------------------------------------
-section "Test 3: directory scanning"
-"$BIN" "$FIX" >/dev/null 2>&1 && DSCAN_CODE=0 || DSCAN_CODE=$?
-if [ "$DSCAN_CODE" -le 1 ]; then
-  pass "directory scan completes (exit $DSCAN_CODE)"
+# -- Test 1: good file — should exit 0 without --strict ----------------------
+section "Test 1: good_python.py (clean exit without --strict)"
+if "$BIN" "$FIX/good_python.py" >/dev/null 2>&1; then
+  pass "good_python.py: exit 0 as expected"
 else
-  fail "directory scan crashed (exit $DSCAN_CODE)"
+  fail "good_python.py: unexpected exit code $?"
+fi
+
+# -- Test 2: bad file — warnings printed, exit 1 only with --strict -----------
+section "Test 2: bad_python.py (warnings + --strict exit 1)"
+BAD_OUT=$("$BIN" "$FIX/bad_python.py" 2>&1 || true)
+if echo "$BAD_OUT" | grep -qi '\[style\]\|\[semantic\]'; then
+  pass "bad_python.py: style/semantic warnings produced"
+else
+  fail "bad_python.py: no warnings in output"
+fi
+"$BIN" --strict "$FIX/bad_python.py" >/dev/null 2>&1 && \
+  fail "bad_python.py --strict: expected exit 1" || \
+  pass "bad_python.py --strict: exit 1 as expected"
+
+# -- Test 3: directory scanning (includes .php) ------------------------------
+section "Test 3: directory scanning"
+DSCAN_OUT=$("$BIN" "$FIX" 2>&1 || true)
+if echo "$DSCAN_OUT" | grep -qi 'bad_php\.php'; then
+  pass "directory scan includes bad_php.php"
+else
+  fail "directory scan did not analyze bad_php.php"
 fi
 
 # -- Test 4: JSON output -------------------------------------------------------
 section "Test 4: --json output format"
 JSON_OUT=$("$BIN" --json "$FIX/bad_python.py" 2>/dev/null || true)
-if echo "$JSON_OUT" | grep -q '^\['; then
-  pass "JSON output starts with '['"
+if echo "$JSON_OUT" | grep -q '^\[' && echo "$JSON_OUT" | grep -q '"kind"'; then
+  pass "JSON output is a well-formed array with diagnostics"
 else
   fail "JSON output malformed — got: $(echo "$JSON_OUT" | head -1)"
 fi
@@ -82,12 +88,10 @@ fi
 # -- Test 6: config file support ----------------------------------------------
 section "Test 6: .nomenclature.toml config file"
 CFG_TMP="$(mktemp -d)"
-# Write a config that enables verbose
 cat > "$CFG_TMP/.nomenclature.toml" <<'EOF'
 [nomenclature]
 verbose = true
 EOF
-# Run from that directory so load_config_file finds it
 VERBOSE_OUT=$(cd "$CFG_TMP" && "$BIN" "$FIX/good_python.py" 2>&1 || true)
 if echo "$VERBOSE_OUT" | grep -qi 'NomenClature'; then
   pass ".nomenclature.toml read: verbose flag activated"
@@ -96,8 +100,20 @@ else
 fi
 rm -rf "$CFG_TMP"
 
-# -- Test 7: JavaScript fallback analysis ---------------------------------
-section "Test 7: JavaScript fallback analysis"
+# -- Test 7: --no-context disables context warnings ---------------------------
+section "Test 7: --no-context flag"
+CTX_OUT=$("$BIN" "$FIX/billing_context.py" 2>&1 || true)
+NOCTX_OUT=$("$BIN" --no-context "$FIX/billing_context.py" 2>&1 || true)
+CTX_COUNT=$(echo "$CTX_OUT" | grep -ci '\[context\]' || true)
+NOCTX_COUNT=$(echo "$NOCTX_OUT" | grep -ci '\[context\]' || true)
+if [ "$CTX_COUNT" -gt 0 ] && [ "$NOCTX_COUNT" -eq 0 ]; then
+  pass "--no-context suppresses context warnings ($CTX_COUNT -> $NOCTX_COUNT)"
+else
+  fail "--no-context: expected context warnings without flag (got $CTX_COUNT), none with (got $NOCTX_COUNT)"
+fi
+
+# -- Test 8: JavaScript fallback analysis ---------------------------------
+section "Test 8: JavaScript fallback analysis"
 JS_OUT=$("$BIN" "$FIX/bad_js.js" 2>&1 || true)
 if echo "$JS_OUT" | grep -qi 'Parser library\|Failed to parse'; then
   fail "bad_js.js: parser fallback failed"
@@ -107,8 +123,8 @@ else
   fail "bad_js.js: no warnings produced"
 fi
 
-# -- Test 8: PHP fallback analysis ----------------------------------------
-section "Test 8: PHP fallback analysis"
+# -- Test 9: PHP fallback analysis ----------------------------------------
+section "Test 9: PHP fallback analysis"
 PHP_OUT=$("$BIN" "$FIX/bad_php.php" 2>&1 || true)
 if echo "$PHP_OUT" | grep -qi 'Parser library\|Failed to parse'; then
   fail "bad_php.php: parser fallback failed"
@@ -116,6 +132,14 @@ elif echo "$PHP_OUT" | grep -qi '\[style\]\|\[semantic\]'; then
   pass "bad_php.php: analyzed with warnings"
 else
   fail "bad_php.php: no warnings produced"
+fi
+
+# -- Test 10: unit tests -------------------------------------------------------
+section "Test 10: unit tests"
+if "$ROOT/tests/test_unit"; then
+  pass "test_unit: all unit tests passed"
+else
+  fail "test_unit: unit tests failed"
 fi
 
 # -- Summary ------------------------------------------------------------------

@@ -8,8 +8,7 @@ suggest_phonetic_correction (const char *word)
 {
   char target[5];
   soundex (word, target);
-  int n = sizeof (core_words) / sizeof (core_words[0]);
-  for (int i = 0; i < n; i++)
+  for (int i = 0; i < core_words_count; i++)
     {
       char cand[5];
       soundex (core_words[i], cand);
