@@ -196,6 +196,15 @@ show_dict_info (const char *path, const char *src, size_t len)
 
 /* ── Single file analysis ─────────────────────────────────────────────────── */
 
+static int analyze_file (struct NomenConfig *cfg, const char *path);
+
+static void
+analyze_file_cb (struct NomenConfig *cfg, const char *filepath, void *userdata)
+{
+  (void)userdata;
+  analyze_file (cfg, filepath);
+}
+
 static int
 analyze_file (struct NomenConfig *cfg, const char *path)
 {
@@ -353,22 +362,40 @@ main (int argc, char **argv)
       int pt = path_type (cfg.paths[i]);
       if (pt == 1)
         {
+          /* Single file */
           if (analyze_file (&cfg, cfg.paths[i]) != 0)
             exit_code = 1;
         }
       else if (pt == 0)
         {
-          /* For directories, just run the parser directly */
-          reporter_init (cfg.json, false);
-          int n = scan_directory (&cfg, cfg.paths[i]);
-          reporter_finish ();
-          if (n < 0)
+          /* Directory — use scan_directory_cb to handle search/dict/analysis */
+          if (cfg.n_search_terms > 0 || cfg.dict_mode)
             {
-              fprintf (stderr, "Error: Failed to scan directory %s\n", cfg.paths[i]);
-              exit_code = 1;
+              /* Custom callback for search/dict modes on directories */
+              int n = scan_directory_cb (&cfg, cfg.paths[i],
+                                         analyze_file_cb, &cfg);
+              if (n < 0)
+                {
+                  fprintf (stderr, "Error: Failed to scan directory %s\n", cfg.paths[i]);
+                  exit_code = 1;
+                }
+              else if (cfg.verbose)
+                printf ("Scanned %d file(s) in %s\n", n, cfg.paths[i]);
             }
-          else if (cfg.verbose)
-            printf ("Scanned %d file(s) in %s\n", n, cfg.paths[i]);
+          else
+            {
+              /* Standard analysis mode */
+              reporter_init (cfg.json, false);
+              int n = scan_directory (&cfg, cfg.paths[i]);
+              reporter_finish ();
+              if (n < 0)
+                {
+                  fprintf (stderr, "Error: Failed to scan directory %s\n", cfg.paths[i]);
+                  exit_code = 1;
+                }
+              else if (cfg.verbose)
+                printf ("Scanned %d file(s) in %s\n", n, cfg.paths[i]);
+            }
         }
       else
         {
