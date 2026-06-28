@@ -6,7 +6,7 @@ Thank you for your interest in contributing to NomenClature!
 
 1. Clone the repository:
 ```bash
-git clone https://github.com/nomenclature/nomenclature.git
+git clone https://github.com/QuantumEchoSystem/NomenClature.git
 cd nomenclature
 ```
 

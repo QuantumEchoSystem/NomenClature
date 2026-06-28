@@ -1,5 +1,9 @@
 # NomenClature
 
+[![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue.svg)](COPYING)
+[![Version](https://img.shields.io/badge/version-0.4.0-green.svg)](https://github.com/QuantumEchoSystem/NomenClature/releases)
+[![CI](https://github.com/QuantumEchoSystem/NomenClature/actions/workflows/ci.yml/badge.svg)](https://github.com/QuantumEchoSystem/NomenClature/actions)
+
 **The Art and Science of Naming Things Right.**
 
 > *Your code works. But does it speak?*
@@ -322,4 +326,4 @@ merchantability or fitness for a particular purpose. See the
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 
-Bug reports: https://github.com/nomenclature/nomenclature/issues
+Bug reports: https://github.com/QuantumEchoSystem/NomenClature/issues
