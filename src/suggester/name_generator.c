@@ -4,21 +4,18 @@
 #include "../utils/safe_string.h"
 #include <ctype.h>
 #include <string.h>
+#include <stdbool.h>
 
 static const char *
 correct_w (const char *w, bool *changed)
 {
+  /* If already a valid word, keep it */
+  (void)changed;
   if (strlen (w) > 1 && !in_anti_dict (w) && (in_core_dict (w) || in_tech_dict (w)))
     return w;
-  /* Skip phonetic suggestions for very short words — soundex is unreliable */
-  if (strlen (w) <= 3)
-    return w;
-  const char *s = suggest_phonetic_correction (w);
-  if (s && strcmp (s, w) != 0)
-    {
-      *changed = true;
-      return s;
-    }
+  /* Skip phonetic suggestions entirely — soundex produces too many
+     false positives for programming identifiers. Just return the
+     original word unchanged. */
   return w;
 }
 
