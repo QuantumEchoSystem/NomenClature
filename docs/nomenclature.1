@@ -4,57 +4,78 @@ nomenclature \- semantic linter for source code identifiers
 .SH SYNOPSIS
 .B nomenclature
 [\fIOPTIONS\fR] \fIFILE\fR|\fIDIRECTORY\fR...
+.br
+.B nomenclature
+\-l \fILANG\fR \-d \fIPATH\fR [\-s \fITERM\fR...] [\-\-dict]
 .SH DESCRIPTION
 .B nomenclature
-analyzes source code to check whether identifiers (variables, functions, classes) are meaningful and follow naming conventions.
+analyzes source code to check whether identifiers (variables, functions, classes)
+are meaningful and follow naming conventions.
 .PP
-It supports Python with Tree-sitter parsing and provides fallback analysis for JavaScript and PHP.
+It runs the language's own interpreter first (e.g.
+.B php \-l
+or
+.BR "node \-\-check" ),
+then performs semantic analysis using dictionaries and naming convention checks.
 .SH OPTIONS
+.SS Core Options
 .TP
-.BR \-\-version
-Display version information and exit.
+.BR \-l ", " \-\-language =\fILANG\fR
+Force language: python, c, javascript, php, go.
 .TP
-.BR \-\-json
+.BR \-d ", " \-\-dir =\fIPATH\fR
+Input file or directory. Can be repeated.
+.TP
+.BR \-s ", " \-\-search =\fITERM\fR
+Search for specific identifier(s) in the source. Can be repeated.
+.TP
+.BR \-\-dict
+Show dictionary classification for all identifiers found.
+.SS Output Options
+.TP
+.BR \-j ", " \-\-json
 Output warnings in JSON format for automation.
 .TP
-.BR \-\-verbose
-Enable verbose output.
-.TP
-.BR \-\-strict
-Treat warnings as errors (non-zero exit when warnings are found).
-.TP
-.BR \-\-language=\fILANG\fR
-Force specific language parser (python, javascript, php).
+.BR \-\-no\-syntax
+Skip the interpreter syntax check.
 .TP
 .BR \-\-no\-context
-Disable context-aware analysis.
-.SH CONFIGURATION
-Create a
-.B .nomenclature.toml
-file in your project root:
-.PP
-.nf
-[nomenclature]
-verbose = true
-language = "python"
-.fi
+Disable context\-aware analysis.
+.TP
+.BR \-\-strict
+Treat warnings as errors (non\-zero exit when warnings are found).
+.TP
+.BR \-v ", " \-\-verbose
+Enable verbose output.
+.TP
+.BR \-V ", " \-\-version
+Display version information and exit.
+.TP
+.BR \-h ", " \-\-help
+Display help and exit.
 .SH EXAMPLES
-Analyze a single file:
+Analyze a PHP file:
 .PP
 .nf
-    nomenclature src/main.py
+    nomenclature \-l php \-d src/payment.php
 .fi
 .PP
-Analyze entire directory:
+Search for an identifier:
 .PP
 .nf
-    nomenclature src/
+    nomenclature \-l php \-d src/ \-s sendToApi
 .fi
 .PP
-Output JSON for CI:
+Show dictionary classification:
 .PP
 .nf
-    nomenclature --json src/ > report.json
+    nomenclature \-l python \-d main.py \-\-dict
+.fi
+.PP
+JSON output for CI:
+.PP
+.nf
+    nomenclature \-\-json \-l php \-d src/ > report.json
 .fi
 .SH EXIT STATUS
 .TP
@@ -66,14 +87,14 @@ Warnings found with \fB\-\-strict\fR, or a fatal error occurred
 .SH FILES
 .TP
 .B .nomenclature.toml
-Project configuration file
+Project configuration file with [nomenclature] section.
 .SH AUTHOR
-Written by NomenClature Contributors
+Written by Quantum EchoSystem <quantumechosystem@etlgr.com>
 .SH REPORTING BUGS
 Report bugs at: https://github.com/nomenclature/nomenclature/issues
 .SH COPYRIGHT
-Copyright © 2026 NomenClature Contributors
+Copyright \(co 2026 Quantum EchoSystem
 .br
-MIT License
+License: GNU Affero General Public License v3
 .SH SEE ALSO
 Full documentation at: https://github.com/nomenclature/nomenclature

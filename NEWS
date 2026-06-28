@@ -1,11 +1,12 @@
 NomenClature NEWS -- history of user-visible changes.
 
 * Version 0.4.0 (2026-06-28)
-  AGENT-READY RELEASE: Removed --fix flag (agents use diagnostic output).
-  Comprehensive --help with supported languages and examples. Expanded unit
-  test coverage from 3 to 16 tests. GNU-style project layout with build/
-  directory. Context check improvements for billing domain. C and Go fallback
-  analysis added. All 5 languages work without tree-sitter libraries.
+  AGENT-READY RELEASE: Redesigned CLI with -l/-d/-s/--dict flags. Syntax
+  checker runs language's own interpreter before analysis. Search mode
+  finds specific identifiers across files. Dictionary mode shows word
+  classification. Colored terminal output. License changed to AGPL-3.0
+  for Quantum EchoSystem. Expanded test suite (34 tests). Improved
+  dictionary with common programming words and abbreviations.
 
 * Version 0.3.0 (2026-06-27)
   THIRD MILESTONE: Multi-language support. JavaScript and PHP fallback

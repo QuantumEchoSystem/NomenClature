@@ -1,191 +1,325 @@
 # NomenClature
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Version](https://img.shields.io/badge/version-0.4.0-blue.svg)](https://github.com/nomenclature/nomenclature/releases)
+**The Art and Science of Naming Things Right.**
 
-> Your code works. But does it speak?
+> *Your code works. But does it speak?*
 
-NomenClature is a lightweight semantic linter for source code that checks whether identifiers are meaningful and follow naming conventions.
+---
 
-## Features
+## What's in a Name?
 
-- 🔍 **Semantic Analysis**: Validates identifier meaningfulness using English + technical dictionaries
-- 🎨 **Style Checking**: Enforces camelCase, snake_case, PascalCase conventions
-- 🌍 **Multi-Language**: Python (full), JavaScript/PHP (pattern-based)
-- ⚡ **Fast**: Built in C with Tree-sitter parsing
-- 🔧 **Configurable**: `.nomenclature.toml` configuration support
-- 🤖 **CI-Ready**: JSON output for automation
-- 🔊 **Phonetic Matching**: Detects typos with Soundex
+**Nomen** — from Latin: *name*.  
+**Clature** — from *Nomenclature*: *a system of naming*.  
+**NomenClature**: the art and science of naming things correctly.
+
+Pronunciation: **no-men-klay-cher**  
+Alias: **Nomen**
+
+NomenClature is a semantic linter that reads your source code and tells you
+whether your identifiers are *meaningful* — or just noise. It runs the
+language's own interpreter first to catch syntax errors, then analyzes
+every variable, function, and class name against English dictionaries,
+technical jargon, and anti-pattern lists.
+
+---
 
 ## Quick Start
+
+```bash
+# Build
+make
+
+# Analyze a PHP file (syntax + semantics)
+./build/bin/nomenclature -l php -d src/payment.php
+
+# Search for an identifier
+./build/bin/nomenclature -l php -d src/ -s sendToApi
+
+# Show dictionary classification
+./build/bin/nomenclature -l python -d main.py --dict
+
+# JSON output for CI
+./build/bin/nomenclature --json -l php -d src/
+```
+
+---
+
+## How It Works
+
+NomenClature runs in **three phases**:
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│  Phase 1: Syntax Check                                      │
+│  Runs the language's own interpreter:                       │
+│    php -l / python3 -m py_compile / node --check / gcc ...  │
+├─────────────────────────────────────────────────────────────┤
+│  Phase 2: Semantic Analysis                                 │
+│  Parses the AST or scans patterns, then:                    │
+│    • Checks naming style (camelCase, snake_case, PascalCase)│
+│    • Validates identifier meaning against dictionaries      │
+│    • Detects context mismatches (e.g. "widget" in billing)  │
+├─────────────────────────────────────────────────────────────┤
+│  Phase 3: Report                                            │
+│  Colored terminal output, JSON, or structured diagnostics   │
+│  with suggestions for better names                          │
+└─────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## Supported Languages
+
+| Language    | Syntax Check              | Analysis          |
+|------------|---------------------------|-------------------|
+| Python     | `python3 -m py_compile`   | Tree-sitter AST   |
+| PHP        | `php -l`                  | Pattern fallback  |
+| JavaScript | `node --check`            | Pattern fallback  |
+| C          | `gcc -fsyntax-only`       | Pattern fallback  |
+| Go         | `go vet`                  | Pattern fallback  |
+
+All languages work **without** tree-sitter parser libraries — pattern-based
+fallback analysis is always available.
+
+---
+
+## Dictionary System
+
+Every identifier is split into words (`calculateTotalPrice` → `calculate`,
+`total`, `price`) and checked against three dictionaries:
+
+| Dictionary     | Purpose                          | Example Words                    |
+|---------------|----------------------------------|----------------------------------|
+| **Core**      | Common English words (~900)      | `calculate`, `total`, `user`     |
+| **Tech**      | Programming abbreviations (~40)  | `api`, `cfg`, `err`, `obj`       |
+| **Anti**      | Meaningless placeholders (~10)   | `foo`, `bar`, `tmp`, `baz`       |
+
+Use `--dict` to see how your code's identifiers map to these dictionaries.
+
+---
+
+## Usage
+
+```
+nomenclature [OPTIONS] FILE|DIR...
+nomenclature -l LANG -d PATH [-s TERM...] [--dict]
+```
+
+### Core Options
+
+| Flag                    | Description                                      |
+|------------------------|--------------------------------------------------|
+| `-l, --language LANG`  | Force language (python, c, javascript, php, go)  |
+| `-d, --dir PATH`       | Input file or directory (repeatable)             |
+| `-s, --search TERM`    | Search for specific identifier(s) (repeatable)   |
+| `--dict`               | Show dictionary classification for identifiers   |
+
+### Output Options
+
+| Flag              | Description                                   |
+|------------------|-----------------------------------------------|
+| `-j, --json`     | Machine-readable JSON output                   |
+| `--no-syntax`    | Skip interpreter syntax check                  |
+| `--no-context`   | Suppress context-appropriateness warnings      |
+| `--strict`       | Exit with code 1 if any warnings found         |
+| `-v, --verbose`  | Print extra information during analysis        |
+| `-V, --version`  | Show version and exit                          |
+| `-h, --help`     | Show help and exit                             |
+
+### Examples
+
+```bash
+# Scan a PHP directory
+nomenclature -l php -d src/
+
+# Search for a specific identifier
+nomenclature -l php -d src/ -s sendToApi -s processPayment
+
+# Show dictionary info
+nomenclature -l python -d main.py --dict
+
+# JSON output for CI pipelines
+nomenclature --json --strict -l python -d src/
+
+# Backward compatible (positional args, auto-detect language)
+nomenclature src/main.py
+```
+
+---
+
+## Configuration
+
+Create a `.nomenclature.toml` in your project root:
+
+```toml
+[nomenclature]
+language = "php"
+strict = true
+no-context = false
+```
+
+NomenClature searches upward from the current directory to find this file.
+
+---
+
+## Output Formats
+
+### Terminal (default)
+
+```
+You are using nomenclature v0.4.0
+(Language: php)
+
+Syntax check (php): PASS
+
+payment.php:15: [style] Style violation in 'processTx'
+payment.php:15: [semantic] Meaningless identifier 'processTx'
+    → processTransaction
+```
+
+### JSON (`--json`)
+
+```json
+[
+  {
+    "file": "payment.php",
+    "line": 15,
+    "kind": "style",
+    "message": "Style violation in 'processTx'"
+  },
+  {
+    "file": "payment.php",
+    "line": 15,
+    "kind": "semantic",
+    "message": "Meaningless identifier 'processTx'",
+    "suggestion": "processTransaction"
+  }
+]
+```
+
+### Dictionary (`--dict`)
+
+```
+Dictionary classification:
+payment.php:3  calculate          → [core]
+payment.php:3  total              → [core]
+payment.php:3  price              → [core]
+payment.php:5  api                → [tech]
+payment.php:5  cfg                → [tech]
+```
+
+### Search (`-s`)
+
+```
+Search results:
+src/payment.php:13:         $res = $this->sendToApi($tx);
+src/payment.php:26:     private function sendToApi($payload) {
+```
+
+---
+
+## Exit Codes
+
+| Code | Meaning                                          |
+|------|--------------------------------------------------|
+| `0`  | No issues found (or warnings without `--strict`) |
+| `1`  | Issues found with `--strict`, or runtime error   |
+
+---
+
+## Building from Source
+
+### Requirements
+
+- GCC or Clang (C99)
+- GNU Make
+- libdl (standard on Linux/macOS)
 
 ### Build
 
 ```bash
-make
+make                # Build binary and shared library
+make test           # Run test suite (20 unit + 14 integration)
+make clean          # Remove all build artifacts
 ```
 
-### Usage
+Build output lives in `build/`:
 
-Analyze a file:
-```bash
-./nomenclature path/to/file.py
+```
+build/bin/nomenclature          Binary
+build/lib/libtree-sitter-*.so   Shared libraries
+build/obj/...                   Object files
+build/tests/test_unit           Test binary
 ```
 
-Analyze a directory:
-```bash
-./nomenclature src/
-```
-
-JSON output for CI:
-```bash
-./nomenclature --json src/ > report.json
-```
-
-### Installation
+### Install
 
 ```bash
-sudo ./install.sh
+sudo ./install.sh               # Install to /usr/local
+PREFIX=$HOME/.local ./install.sh # Custom prefix
 ```
-
-Or specify custom prefix:
-```bash
-PREFIX=$HOME/.local ./install.sh
-```
-
-## Configuration
-
-Create `.nomenclature.toml` in your project root:
-
-```toml
-[nomenclature]
-verbose = true
-language = "python"  # or "javascript", "php"
-strict = false
-json = false
-no-context = false
-```
-
-## Examples
-
-### Good Code ✓
-```python
-class UserAccount:
-    def calculate_monthly_fee(self, subscription_type):
-        base_price = 10.0
-        return base_price * subscription_type.multiplier
-```
-
-### Bad Code ✗
-```python
-class xProc:                    # ✗ cryptic class name
-    def DoThing(self, x, y):    # ✗ mixed case, meaningless names
-        tmp = x + y             # ✗ anti-pattern "tmp"
-        RESULT = tmp            # ✗ style violation
-        return RESULT
-```
-
-## Command-Line Options
-
-- `--version` - Show version
-- `--json` - JSON output format
-- `--verbose` - Detailed output
-- `--strict` - Treat warnings as errors
-- `--language=LANG` - Force language (python, javascript, php)
-- `--no-context` - Disable context checking
-
-## Development
-
-### Requirements
-- GCC or Clang
-- Make
-- Tree-sitter library (included)
-
-### Build from Source
-```bash
-git clone https://github.com/nomenclature/nomenclature.git
-cd nomenclature
-make
-make test
-```
-
-### Run Tests
-```bash
-make test
-```
-
-### Project Structure
-```
-src/
-├── analyzer/     # Analysis engines
-├── parser/       # Language parsers
-├── dictionary/   # Word lists
-├── suggester/    # Name suggestions
-└── utils/        # Utilities
-
-tests/
-├── fixtures/     # Test files
-└── run_tests.sh  # Test runner
-
-docs/
-├── API.md        # API documentation
-├── ARCHITECTURE.md
-└── EXTENDING.md  # Adding languages
-```
-
-## Documentation
-
-- [API Reference](docs/API.md)
-- [Architecture](docs/ARCHITECTURE.md)
-- [Extension Guide](docs/EXTENDING.md)
-- [Contributing](CONTRIBUTING.md)
-
-## Supported Checks
-
-### Style Issues
-- Inconsistent casing (camelCase vs snake_case)
-- Single-letter variable names
-- Consecutive underscores
-- All-caps non-constants
-
-### Semantic Issues
-- Meaningless names (x, tmp, data, obj)
-- Non-dictionary words
-- Anti-patterns (foo, bar, blah)
-- Cryptic abbreviations
-
-### Context Issues
-- Variable shadowing
-- Redundant naming in context
-- Type-inconsistent names
-
-## Roadmap
-
-- [ ] Auto-fix suggestions
-- [ ] More language support (Java, Go, Rust)
-- [ ] IDE plugins (VSCode, Vim)
-- [ ] Custom dictionary support
-- [ ] Machine learning-based suggestions
-- [ ] Comment quality checking
-
-## Contributing
-
-We welcome contributions! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
-
-## License
-
-MIT License - see [LICENSE](LICENSE) file.
-
-## Credits
-
-- Built with [Tree-sitter](https://tree-sitter.github.io/)
-- Inspired by naming best practices from Clean Code and SOLID principles
-
-## Support
-
-- [Report Issues](https://github.com/nomenclature/nomenclature/issues)
-- [Discussions](https://github.com/nomenclature/nomenclature/discussions)
 
 ---
 
-**Make your code speak clearly.** 🗣️
+## Project Structure
+
+```
+nomenclature/
+├── AUTHORS              Contributors
+├── COPYING              AGPL-3.0 license
+├── ChangeLog            Developer changes
+├── INSTALL              Build instructions
+├── Makefile             GNU-style build system
+├── NEWS                 User-visible changes
+├── README.md            This file
+├── build/               All build output (gitignored)
+├── docs/                Documentation
+│   ├── API.md           Library API reference
+│   ├── ARCHITECTURE.md  Internal architecture
+│   └── EXTENDING.md     Adding new languages
+├── lib/                 Vendored dependencies (tree-sitter)
+├── src/                 Source code
+│   ├── analyzer/        Style, semantic, context, syntax checkers
+│   ├── dictionary/      Core, tech, and anti-pattern dictionaries
+│   ├── parser/          AST walker, language profiles, fallback
+│   ├── suggester/       Name suggestion engine
+│   └── utils/           CLI, config, reporter, file I/O
+└── tests/               Test suite and fixtures
+```
+
+---
+
+## For Agents
+
+NomenClature is designed to be used **by AI agents**, not to replace them.
+
+The tool **detects** and **reports** — it never modifies your code. An agent
+uses the structured output to understand codebases faster, identify naming
+problems, and make informed refactoring decisions.
+
+Use `--json` for machine-readable output. Use `--dict` to understand the
+vocabulary of a codebase. Use `-s` to locate specific identifiers across
+large projects.
+
+---
+
+## License
+
+Copyright (C) 2026 Quantum EchoSystem <quantumechosystem@etlgr.com>
+
+NomenClature is free software: you can redistribute it and/or modify
+it under the terms of the [GNU Affero General Public License v3](COPYING)
+as published by the Free Software Foundation.
+
+This program is distributed in the hope that it will be useful,
+but **without any warranty**; without even the implied warranty of
+merchantability or fitness for a particular purpose. See the
+[GNU Affero General Public License](COPYING) for more details.
+
+---
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
+
+Bug reports: https://github.com/nomenclature/nomenclature/issues
